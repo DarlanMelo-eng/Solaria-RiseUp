@@ -192,9 +192,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <button onClick={() => setMenuAberto(true)} aria-label="Abrir menu lateral" title="Abrir menu" className={cx('rounded-lg p-2 text-slate-600 hover:bg-slate-100', menuFixado && 'md:hidden')}><Menu className="size-5" /></button>
           {!menuFixado && <span className="hidden text-sm font-bold text-slate-700 sm:inline">Solaria Management</span>}
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <button type="button" onClick={recarregar} disabled={atualizando} aria-label="Atualizar dados" title="Atualizar os registros"
+            <button type="button" onClick={() => { recarregar(); docs.recarregar(); }} disabled={atualizando || docs.atualizando} aria-label="Atualizar dados" title="Atualizar os registros"
               className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-50">
-              <RefreshCw className={cx('size-5', atualizando && 'animate-spin')} aria-hidden />
+              <RefreshCw className={cx('size-5', (atualizando || docs.atualizando) && 'animate-spin')} aria-hidden />
             </button>
             <button type="button" disabled={atualizar.isPending} onClick={() => salvarPreferencia({ tema: escuro ? 'claro' : 'escuro' })} aria-label={escuro ? 'Ativar modo claro' : 'Ativar modo escuro'} title={escuro ? 'Modo claro' : 'Modo escuro'} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100">
               {escuro ? <Sun className="size-5" /> : <Moon className="size-5" />}

@@ -160,7 +160,9 @@ export function EnviarDocumentoModal({ usinas, licencas, condicionantes, inicial
           </Campo>
         </div>
         {usinaFixa && usinaAtual ? (
-          <p className="text-sm text-slate-600">Usina: <strong className="text-slate-900">{usinaAtual.nome}</strong></p>
+          <div><p className="text-sm text-slate-600">Usina: <strong className="text-slate-900">{usinaAtual.nome}</strong></p>
+            {errors.usinaId?.message && <p role="alert" className="text-sm text-red-700">{errors.usinaId.message}</p>}
+          </div>
         ) : (
           <Campo rotulo="Usina" id="d-usina" erro={errors.usinaId?.message}>
             <select id="d-usina" className={inputCls} aria-invalid={!!errors.usinaId}

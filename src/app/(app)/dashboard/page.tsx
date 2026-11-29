@@ -100,7 +100,7 @@ export default function Dashboard() {
       detalhe: `${contar(cond.critica, 'vencida', 'vencidas')} · ${cond.atencao} vencendo`, critica: cond.critica, atencao: cond.atencao,
     },
     {
-      chave: 'documentos', Icone: FileText, titulo: 'Documentos', valor: String(docs.documentos.length),
+      chave: 'documentos', Icone: FileText, titulo: 'Documentos', valor: String(docs.documentos.filter((d) => r.ativas.some((u) => u.id === d.usinaId)).length),
       href: doc.critica ? '/documentos?validade=vencida' : doc.atencao ? '/documentos?validade=a_vencer' : '/documentos',
       detalhe: doc.critica || doc.atencao ? `${contar(doc.critica, 'validade vencida', 'validades vencidas')} · ${doc.atencao} vencendo` : 'nenhuma validade pendente',
       critica: doc.critica, atencao: doc.atencao,
@@ -108,7 +108,7 @@ export default function Dashboard() {
     {
       chave: 'manutencoes', Icone: Wrench, titulo: 'Manutenções em aberto', valor: String(r.abertas),
       href: r.atrasadas ? '/manutencoes?situacao=atrasadas' : '/manutencoes?situacao=abertas',
-      detalhe: r.atrasadas ? contar(r.atrasadas, 'atrasada', 'atrasadas') : 'nenhuma atrasada', critica: r.atrasadas, atencao: 0,
+      detalhe: `${contar(r.atrasadas, 'atrasada', 'atrasadas')} · ${resumo.porTipo.manutencao.atencao} próximas do prazo`, critica: r.atrasadas, atencao: resumo.porTipo.manutencao.atencao,
     },
   ];
   // Ordem por importância: o que tem pendência crítica primeiro, depois atenção; empates mantêm a ordem acima.

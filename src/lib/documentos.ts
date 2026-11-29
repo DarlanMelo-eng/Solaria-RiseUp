@@ -5,6 +5,8 @@ import { documentos, licencas, usinas, usuarios } from '@/lib/db/schema';
 import { formatarDocumento } from '@/lib/db/formatar';
 import { prepararArquivo, TAMANHO_MAXIMO_DOCUMENTO, type ArquivoPreparado } from '@/lib/armazenamento';
 import { erro } from '@/lib/http';
+import { lerComLimite } from '@/lib/corpo';
+export { lerComLimite } from '@/lib/corpo';
 import { documentoEnvioSchema, type DocumentoEnvio } from '@/schemas/solar';
 
 /*
@@ -20,37 +22,6 @@ const CAMPOS = ['usinaId', 'licencaId', 'condicionanteId', 'titulo', 'tipo', 'va
 type Envio = { ok: true; dados: DocumentoEnvio; arquivo: ArquivoPreparado; bytes: Buffer } | { ok: false; resposta: NextResponse };
 
 const MUITO_GRANDE = 'O arquivo passa de 8 MB';
-type Leitura = { ok: true; corpo: Uint8Array<ArrayBuffer> } | { ok: false; excedeu: boolean };
-
-/**
- * Lê o corpo em fluxo e para assim que passar de `limite`, sem guardar o resto. Não confia no
- * Content-Length: um cliente pode declarar pouco e mandar muito, ou não declarar nada.
- */
-export async function lerComLimite(corpo: ReadableStream<Uint8Array> | null, limite: number): Promise<Leitura> {
-  if (!corpo) return { ok: true, corpo: new Uint8Array(new ArrayBuffer(0)) };
-  const leitor = corpo.getReader();
-  const partes: Uint8Array[] = [];
-  let total = 0;
-  try {
-    for (;;) {
-      const { done, value } = await leitor.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > limite) {
-        await leitor.cancel().catch(() => undefined);
-        return { ok: false, excedeu: true };
-      }
-      partes.push(value);
-    }
-  } catch {
-    return { ok: false, excedeu: false };
-  }
-  const junto = new Uint8Array(new ArrayBuffer(total));
-  let pos = 0;
-  for (const p of partes) { junto.set(p, pos); pos += p.byteLength; }
-  return { ok: true, corpo: junto };
-}
-
 /**
  * Lê o upload (multipart/form-data, campo `arquivo` + campos de texto).
  * - `Content-Length` é opcional (envio em partes é aceito). Quando vem acima do limite, recusa

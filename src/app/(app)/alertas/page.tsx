@@ -65,6 +65,8 @@ export default function Alertas() {
       )}
       {carregando ? <Skeleton className="h-48" /> : alertas.length === 0 ? (
         <Card><Vazio titulo="Tudo em dia" texto="Nenhuma licença, condicionante, documento ou manutenção exige ação agora." /></Card>
+      ) : visiveis.length === 0 ? (
+        <Card><Vazio titulo="Nenhum alerta deste tipo" texto="Selecione todos os tipos para ver as demais pendências." acao={<button type="button" className="font-semibold text-amber-700 hover:underline" onClick={() => setTipo('')}>Ver todos</button>} /></Card>
       ) : (
         <>
           <Grupo titulo="Críticos" cor="vermelho" itens={criticos} />

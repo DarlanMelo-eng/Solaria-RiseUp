@@ -2,6 +2,7 @@
 import { loadEnvConfig } from '@next/env';
 import { randomBytes } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
+import { conferirDestinoDemonstracao } from './destino-demonstracao';
 
 loadEnvConfig(process.cwd());
 
@@ -30,13 +31,7 @@ function pdfDemo(numero: number, titulo: string, validade: string): Buffer {
 }
 
 async function main() {
-  const url = new URL(process.env.DATABASE_URL ?? '');
-  if (process.env.NODE_ENV === 'production' || !['postgres:', 'postgresql:'].includes(url.protocol)
-      || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
-      || decodeURIComponent(url.pathname) !== '/solaria_final'
-      || !process.argv.includes('--confirmar=solaria_final')) {
-    throw new Error('Carga permitida somente no solaria_final local, fora de producao, com --confirmar=solaria_final.');
-  }
+  conferirDestinoDemonstracao(process.env.DATABASE_URL, process.env.NODE_ENV, process.argv.includes('--confirmar=solaria_final'));
   const { banco, pool } = await import('./index');
   const { usinas, licencas, manutencoes, usuarios, condicionantes, condicionanteCumprimentos, documentos, documentosConteudo } = await import('./schema');
   const { gerarHashSenha } = await import('../senhas');

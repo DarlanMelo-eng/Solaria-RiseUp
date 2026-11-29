@@ -5,9 +5,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 import Dashboard from '@/app/(app)/dashboard/page';
+import { HojeInicial } from '@/hooks/useHoje';
+import { useAlertas } from '@/hooks/useAlertas';
 import type { Condicionante, DadosOperacionais, Documento, Licenca, Manutencao, Sessao, Usina } from '@/types/solar';
 import { LIMITE_DOCUMENTO_DIAS, montarAlertas, resumirAlertas, type FontesAlerta } from '@/utils/alertas';
-import { LIMITE_ALERTA_DIAS, LIMITE_MANUTENCAO_DIAS } from '@/utils/datas';
+import { hojeISO, LIMITE_ALERTA_DIAS, LIMITE_MANUTENCAO_DIAS } from '@/utils/datas';
 import { vencimentoDoCiclo } from '@/utils/periodicidade';
 
 /*
@@ -170,8 +172,19 @@ describe('Dashboard: indicadores e estados', () => {
     if (!opcoes.semDocumentos) qc.setQueryData(['documentos'], opcoes.vazio ? [] : documentos);
     qc.setQueryData(['atividades'], []);
     qc.setQueryData<Sessao>(['sessao'], { email: 'a@b.c', nome: 'Ana Souza', papel: 'gestor' });
-    return renderToStaticMarkup(createElement(QueryClientProvider, { client: qc }, createElement(Dashboard)));
+    return renderToStaticMarkup(createElement(HojeInicial, { valor: hojeISO(AGORA) }, createElement(QueryClientProvider, { client: qc }, createElement(Dashboard))));
   }
+
+  it('mantém alertas de manutenção quando os documentos falham', () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false, retryOnMount: false } } });
+    const tarefa: Manutencao = { id: 'm-parcial', usinaId: ATIVA.id, titulo: 'Manutenção urgente', responsavel: 'Equipe', prazo: dia(-1), prioridade: 'alta', status: 'pendente' };
+    qc.setQueryData(['dados'], { usinas: [ATIVA], licencas: [], manutencoes: [tarefa], condicionantes: [] });
+    qc.getQueryCache().build(qc, { queryKey: ['documentos'] }).setState({ status: 'error', error: new Error('Documentos indisponíveis') });
+    function Painel() { const resultado = useAlertas(); return createElement('div', null, String(resultado.erro), resultado.alertas.map(a => a.titulo).join(',')); }
+    const html = renderToStaticMarkup(createElement(HojeInicial, { valor: hojeISO(AGORA) }, createElement(QueryClientProvider, { client: qc }, createElement(Painel))));
+    expect(html).toContain('true');
+    expect(html).toContain('Manutenção urgente');
+  });
 
   it('enquanto algo carrega, NÃO diz "Tudo em dia"', () => {
     const html = renderizar({ semDocumentos: true });
@@ -186,8 +199,8 @@ describe('Dashboard: indicadores e estados', () => {
     // 3 acompanhadas (c1, c2, c3; c4 cumprida não conta); 1 vencida (c1); 1 vencendo (c2).
     expect(html).toMatch(/Condicionantes acompanhadas.*?>3<\/p>.*?1 vencida · 1 vencendo/s);
     expect(html).toContain('href="/condicionantes?situacao=vencida"');
-    // 3 documentos cadastrados; só o da usina ativa conta como validade vencida.
-    expect(html).toMatch(/Documentos.*?>3<\/p>.*?1 validade vencida · 0 vencendo/s);
+    // 2 documentos das usinas ativas; um com validade vencida.
+    expect(html).toMatch(/Documentos.*?>2<\/p>.*?1 validade vencida · 0 vencendo/s);
     expect(html).toContain('href="/documentos?validade=vencida"');
     // Pendências consolidadas: licença + condicionantes + documento = 4 (1 licença crítica, 1+1 condicionantes, 1 documento).
     expect(html).toMatch(/3 críticas<\/span> · 1 em atenção/);

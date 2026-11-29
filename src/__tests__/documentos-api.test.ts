@@ -1,3 +1,4 @@
+import { validarBancoTeste } from './banco-teste';
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
@@ -136,10 +137,7 @@ testar('API de documentos', () => {
     .orderBy(orm.desc(schema.atividades.em), orm.desc(schema.atividades.id)).limit(1))[0];
 
   beforeAll(async () => {
-    if (!process.env.TEST_DATABASE_URL || process.env.TEST_DATABASE_URL === process.env.DATABASE_URL) {
-      throw new Error('TEST_DATABASE_URL deve apontar para banco isolado de DATABASE_URL.');
-    }
-    process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+    process.env.DATABASE_URL = await validarBancoTeste();
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
@@ -523,7 +521,9 @@ testar('API de documentos', () => {
 
     it('regressão: banco SEM a tabela documentos (0003 pendente) continua excluindo usinas como antes', async () => {
       // Simula o banco principal antes da 0003: as tabelas saem do caminho só durante este teste.
-      const renomear = async (de: string, para: string) => banco.execute(orm.sql.raw(`ALTER TABLE "${de}" RENAME TO "${para}"`));
+      const renomear = (pares: [string, string][]) => banco.transaction(async (tx) => {
+        for (const [de, para] of pares) await tx.execute(orm.sql.raw(`ALTER TABLE "${de}" RENAME TO "${para}"`));
+      });
       const sufixo = randomBytes(3).toString('hex');
       const [livre, comLicenca] = await banco.insert(schema.usinas).values([
         { nome: `Usina sem 0003 livre ${sufixo}`, localizacao: 'Teste, PE', capacidadeKwp: 5, status: 'ativa' },
@@ -531,8 +531,7 @@ testar('API de documentos', () => {
       ]).returning();
       ids.usinas.push(livre.id, comLicenca.id);
       await banco.insert(schema.licencas).values({ usinaId: comLicenca.id, tipo: 'Licença de Operação', emissor: 'Órgão', numero: `LO-${sufixo}`, dataValidade: '2031-01-01' });
-      await renomear('documentos_conteudo', 'zz_lote14_conteudo');
-      await renomear('documentos', 'zz_lote14_documentos');
+      await renomear([['documentos_conteudo', 'zz_lote14_conteudo'], ['documentos', 'zz_lote14_documentos']]);
       try {
         const [{ tabela }] = (await banco.execute<{ tabela: string | null }>(orm.sql`SELECT to_regclass('public.documentos')::text AS tabela`)).rows;
         expect(tabela).toBeNull();
@@ -543,8 +542,7 @@ testar('API de documentos', () => {
         expect(bloqueada.status).toBe(409);
         expect((await bloqueada.json()).erro).toBe('Exclua antes as licenças e manutenções desta usina (ou apenas inative-a)');
       } finally {
-        await renomear('zz_lote14_documentos', 'documentos');
-        await renomear('zz_lote14_conteudo', 'documentos_conteudo');
+        await renomear([['zz_lote14_documentos', 'documentos'], ['zz_lote14_conteudo', 'documentos_conteudo']]);
       }
     });
 

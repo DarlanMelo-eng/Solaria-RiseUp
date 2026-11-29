@@ -1,3 +1,4 @@
+import { validarBancoTeste } from './banco-teste';
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -63,10 +64,7 @@ testar('Estrutura de condicionantes e histórico de cumprimentos', () => {
       .where(orm.eq(schema.condicionanteCumprimentos.id, id));
 
   beforeAll(async () => {
-    if (!process.env.TEST_DATABASE_URL || process.env.TEST_DATABASE_URL === process.env.DATABASE_URL) {
-      throw new Error('TEST_DATABASE_URL deve apontar para banco isolado de DATABASE_URL.');
-    }
-    process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+    process.env.DATABASE_URL = await validarBancoTeste();
     process.env.DATABASE_SSL = 'false';
     ({ pool, banco } = await import('@/lib/db'));
     schema = await import('@/lib/db/schema');

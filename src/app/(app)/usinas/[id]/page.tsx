@@ -98,15 +98,18 @@ export default function DetalheUsina() {
           <Card className="p-5">
             <h2 className="flex items-center gap-2 font-semibold text-slate-900"><MapPin className="size-4 text-amber-500" aria-hidden />Requer atenção</h2>
             {somenteLeitura ? <p className="py-4 text-sm text-slate-500">Usinas inativas não geram alertas.</p>
-              : pendencias.carregando ? <Skeleton className="mt-3 h-16" />
-              : pendencias.erro ? <p className="py-4 text-sm text-slate-600">Não foi possível carregar os alertas. <button type="button" onClick={pendencias.recarregar} className="font-semibold text-amber-700 hover:underline">Tentar novamente</button></p>
-              : alertasDaUsina.length === 0 ? <p className="py-4 text-sm text-slate-500">Nenhuma pendência para esta usina.</p> : (
+              : (<>
+              {pendencias.erro && <p role="alert" className="py-4 text-sm text-slate-600">Não foi possível carregar os alertas de documentos. <button type="button" onClick={pendencias.recarregar} className="font-semibold text-amber-700 hover:underline">Tentar novamente</button></p>}
+              {pendencias.carregando && <Skeleton className="mt-3 h-16" />}
+              {!pendencias.carregando && !pendencias.erro && alertasDaUsina.length === 0 && <p className="py-4 text-sm text-slate-500">Nenhuma pendência para esta usina.</p>}
+              {alertasDaUsina.length > 0 && (
               <ul className="mt-3 divide-y divide-slate-100">
                 {alertasDaUsina.map((a) => (
                   <li key={a.id}><Link prefetch={false} href={a.href} className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-amber-700"><span><span className="font-medium">{a.titulo}</span><span className="block text-xs text-slate-500">{a.detalhe}</span></span><Link2 className="size-4 text-slate-300" aria-hidden /></Link></li>
                 ))}
               </ul>
-            )}
+              )}
+              </>)}
           </Card>
         </div>
       )}

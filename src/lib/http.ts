@@ -4,6 +4,7 @@ import type { SessaoToken } from './sessao';
 import { COOKIE_SESSAO, lerSessao } from './sessao';
 import { verificarUsuarioSessao } from './usuarios';
 import { pode, type Permissao } from './permissoes';
+import { lerJsonLimitado } from './corpo';
 
 export const erro = (mensagem: string, status = 400, detalhes?: Record<string, string>) =>
   NextResponse.json({ erro: mensagem, detalhes }, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -44,9 +45,9 @@ export async function lerCorpo<S extends ZodType>(req: NextRequest, schema: S): 
   if (!req.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
     return { ok: false, resposta: erro('Envie o corpo como application/json', 415) };
   }
-  let bruto: unknown;
-  try { bruto = await req.json(); } catch { return { ok: false, resposta: erro('JSON inválido', 400) }; }
-  const r = schema.safeParse(bruto);
+  const leitura = await lerJsonLimitado(req.body);
+  if (!leitura.ok) return { ok: false, resposta: erro(leitura.status === 413 ? 'Corpo JSON muito grande' : 'JSON inválido', leitura.status) };
+  const r = schema.safeParse(leitura.dados);
   if (r.success) return { ok: true, dados: r.data };
   const detalhes: Record<string, string> = {};
   for (const i of r.error.issues) detalhes[String(i.path[0] ?? 'corpo')] ??= i.message;

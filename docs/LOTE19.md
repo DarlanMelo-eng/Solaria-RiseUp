@@ -14,7 +14,7 @@ Base: ZIP enviado após o teste no Windows. Preservadas as cinco migrações e a
 
 1. Feche todos os servidores Solaria. Extraia a nova versão em outra pasta. Copie seu `.env` LOCAL, não o envie para terceiros; nenhum `.env` real acompanha o ZIP. Não copie `.next` ou `node_modules` de outro SO. Gere novo segredo local: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` e substitua SESSION_SECRET. Rotacione credenciais compartilhadas anteriormente (incluindo as do banco) antes de publicar; ajuste URLs juntas. Preserve o banco `solaria_final` e faça backup.
 2. `npm ci`; `npm run verificar`. Esperado: 30 arquivos de teste, 371 casos (366 originais + 5), sem skips quando TEST_DATABASE_URL aponta para solaria_test separado. Não execute seed novamente se os dados já estão prontos. Nenhuma migração adicional é necessária se a 0004 já foi aplicada.
-3. `npm run dev -- --hostname localhost`. Acesse http://localhost:3000, faça login novamente. Com APP_URL apontando para localhost:3000, um segundo servidor forçado em 3001 deve dar 403 nas páginas/APIs. Teste em janela privada, inclusive acesso sem cookie. `127.0.0.1:3000` também é outra autoridade, salvo mudança de APP_URL.
+3. Defina `APP_URL=http://localhost:3000` no `.env` antes de iniciar. `npm run dev -- --hostname localhost`. Acesse http://localhost:3000, faça login novamente. Com APP_URL apontando para localhost:3000, um segundo servidor forçado em 3001 deve dar 403 nas páginas/APIs. Teste em janela privada, inclusive acesso sem cookie. `127.0.0.1:3000` também é outra autoridade, salvo mudança de APP_URL.
 4. Troque foto, confira perfil/topo/lista Usuários e remova/reenvie. Um gestor/consulta não deve obter fotos pela API administrativa. Valide os convites e a revogação da sessão.
 
 ## Convites reais e produção
@@ -28,3 +28,11 @@ Baseline observado no Windows: PUT completo 11,9s e 6,7s; rota instrumentada 2.1
 ## Validação do pacote
 
 TypeScript e ESLint executados no ambiente de revisão com dependências JS do ZIP Windows: ambos passaram. Vitest não iniciou por ausência de binding nativo Linux do Rolldown; npm ci offline não tinha todos os pacotes em cache. Não houve execução de integração com PostgreSQL nem build completo neste ambiente. Smoke direto de host, proxy e sessão executado separadamente (não substitui Vitest). Não houve deploy, SMTP real, benchmark de produção ou teste visual no Windows. A homologação local é obrigatória antes da entrega. A revisão de desempenho global permanece dependente de medições; não há garantia de atingir 500ms.
+
+## Manutenção após revisão do Pull Request 1
+
+A execução inicial no GitHub aprovou lint, TypeScript e 370 dos 371 testes; o build não foi executado. O teste de permissão usava um superusuário PostgreSQL, que ignora REVOKE. A revisão apontou ainda a dependência de data real nos testes, as proteções de isolamento e do seed e inconsistências na interface. O pacote de manutenção contém correções e novos testes de regressão.
+
+O teste de permissão usa um papel temporário restrito quando o usuário de apoio é superusuário. A carga demonstrativa aceita somente uma URL local sem parâmetros adicionais, e as suítes de integração exigem banco descartável chamado solaria_test. Os renames de tabelas do teste de documentos são agrupados em transações; uma interrupção abrupta depois do commit ainda pode exigir a recuperação prevista no início da suíte. Não há migrações novas. O limite dos formulários JSON é 64 KiB; upload multipart permanece separado.
+
+A revisão arquitetural de escalabilidade da consulta de documentos, entrega durável de SMTP e configuração de ingress/sessão em produção permanece para homologação futura. Não foi alterada a arquitetura dessas áreas para a entrega acadêmica.

@@ -1,3 +1,4 @@
+import { validarBancoTeste } from './banco-teste';
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
@@ -28,10 +29,7 @@ testar('PATCH vazio', () => {
   const contarAtividades = async () => (await banco.select({ id: schema.atividades.id }).from(schema.atividades)).length;
 
   beforeAll(async () => {
-    if (!process.env.TEST_DATABASE_URL || process.env.TEST_DATABASE_URL === process.env.DATABASE_URL) {
-      throw new Error('TEST_DATABASE_URL deve apontar para banco isolado de DATABASE_URL.');
-    }
-    process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+    process.env.DATABASE_URL = await validarBancoTeste();
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');

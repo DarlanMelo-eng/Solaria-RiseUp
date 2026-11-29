@@ -21,7 +21,7 @@ export interface FiltrosCondicionante {
  * Situações de PENDÊNCIA (as que geram alerta). Como nos alertas e no dashboard, só contam usinas ativas:
  * ao filtrar por elas, condicionantes de usinas inativas ficam de fora; "Todas" continua mostrando tudo.
  */
-export const FILTROS_DE_PENDENCIA: readonly NonNullable<FiltrosCondicionante['situacao']>[] = ['vencida', 'a_vencer', 'acompanhadas'];
+export const FILTROS_DE_PENDENCIA: readonly NonNullable<FiltrosCondicionante['situacao']>[] = ['vencida', 'a_vencer', 'em_dia', 'acompanhadas'];
 
 /** Primeiro as que pedem ação; cumpridas e encerradas por último. */
 export const ORDEM_SITUACAO: Record<SituacaoCondicionante, number> = { vencida: 0, a_vencer: 1, em_dia: 2, cumprida: 3, encerrada: 4 };

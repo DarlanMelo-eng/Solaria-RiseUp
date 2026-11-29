@@ -19,7 +19,7 @@ export function RevelarAoRolar() {
         (e.target as HTMLElement).dataset.revelar = 'visivel';
         observador.unobserve(e.target);
       }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    }, { rootMargin: `0px 0px -${Math.floor(window.innerHeight * 0.08)}px 0px`, threshold: 0.12 });
     for (const el of blocos) {
       el.dataset.revelar = 'aguardando';
       observador.observe(el);

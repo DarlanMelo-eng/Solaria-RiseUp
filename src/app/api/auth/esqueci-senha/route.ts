@@ -4,6 +4,7 @@ import { banco } from '@/lib/db';
 import { usuarios } from '@/lib/db/schema';
 import { esqueciSenhaSchema } from '@/schemas/autenticacao';
 import { protegerOrigem } from '@/lib/http';
+import { lerJsonLimitado } from '@/lib/corpo';
 import { obterIp } from '@/lib/ip';
 import { chavesTentativa, registrarFalhas, segundosBloqueado } from '@/lib/tentativas';
 import { emitirToken, enviarLinkRecuperacao, MENSAGEM_RECUPERACAO } from '@/lib/recuperacao';
@@ -20,8 +21,8 @@ export async function POST(req: NextRequest) {
   const inicio = Date.now();
   const csrf = protegerOrigem(req);
   if (csrf) return csrf;
-  const corpo: unknown = await req.json().catch(() => null);
-  const r = esqueciSenhaSchema.safeParse(corpo);
+  const leitura = await lerJsonLimitado(req.body);
+  const r = esqueciSenhaSchema.safeParse(leitura.ok ? leitura.dados : null);
   const email = r.success ? r.data.email : '';
   const ip = obterIp(req);
   // Contador separado por e-mail e IP: impedir flood sem confirmar existência de conta.

@@ -113,7 +113,9 @@ export default function Usinas() {
                     <Link prefetch={false} href={`/usinas/${u.id}`} className={cx('font-semibold hover:text-amber-700', u.status === 'ativa' ? 'text-slate-900' : 'text-slate-600')}>{u.nome}</Link>
                     <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500"><MapPin className="size-3.5" aria-hidden />{u.localizacao}</p>
                   </div>
-                  <SituacaoUsina status={u.status} />
+                  <div className="flex items-center gap-2"><SituacaoUsina status={u.status} />
+                    {pode(sessao?.papel, 'excluir_usina') && <IconButton rotulo={`Excluir ${u.nome}`} onClick={() => setApagar(u)}><Trash2 className="size-4" /></IconButton>}
+                  </div>
                 </div>
                 <div className="mt-3 flex items-center gap-4 text-xs text-slate-600">
                   <span className="whitespace-nowrap font-semibold text-slate-800">{formatarCapacidade(u.capacidadeKwp)}</span>

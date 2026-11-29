@@ -238,7 +238,7 @@ export function useAtualizarPerfil() {
   return useMutation({
     mutationFn: (dados: import('@/schemas/perfil').AtualizarPerfil) => api<import('@/schemas/perfil').Perfil>('/api/perfil', { method: 'PATCH', json: dados }),
     onSuccess: (perfil) => {
-      qc.setQueryData(['perfil'], perfil);
+      qc.setQueryData<import('@/schemas/perfil').Perfil>(['perfil'], (anterior) => anterior ? { ...perfil, foto: anterior.foto } : perfil);
       qc.setQueryData<Sessao>(['sessao'], (anterior) => anterior && { ...anterior, nome: perfil.nome });
       toast.sucesso('Preferências salvas');
     },

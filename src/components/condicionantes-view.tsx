@@ -55,8 +55,8 @@ export function CondicionantesView({ usinaId, licencaInicial = '', situacaoInici
   );
   const lista = useMemo(() => {
     const filtros: FiltrosCondicionante = { busca, situacao, usinaId: usinaDoFiltro, licencaId: filtroLicenca, categoria, periodicidade };
-    return filtrarCondicionantes(daUsina, filtros, licencasPorId, usinasPorId);
-  }, [daUsina, busca, situacao, usinaDoFiltro, filtroLicenca, categoria, periodicidade, licencasPorId, usinasPorId]);
+    return filtrarCondicionantes(daUsina, filtros, licencasPorId, usinasPorId, agora);
+  }, [daUsina, busca, situacao, usinaDoFiltro, filtroLicenca, categoria, periodicidade, licencasPorId, usinasPorId, agora]);
   const resumo = useMemo(() => resumirCondicionantes(daUsina, agora,
     (c) => usinasPorId.get(licencasPorId.get(c.licencaId)?.usinaId ?? '')?.status === 'ativa'), [daUsina, usinasPorId, licencasPorId, agora]);
 

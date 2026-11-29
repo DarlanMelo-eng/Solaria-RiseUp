@@ -267,9 +267,17 @@ describe('Lote 16: correções do Lote 15 (regressão)', () => {
 
   it('cache: com a lista já carregada, aplica o resultado sem buscar de novo', async () => {
     const qc = new QueryClient();
-    qc.setQueryData(['documentos'], [doc({ id: 'a' })]);
-    await atualizarCacheDocumentos(qc, (lista) => lista.filter((d) => d.id !== 'a'));
-    expect(qc.getQueryData(['documentos'])).toEqual([]);
+    let leituras = 0;
+    const opcoes = { queryKey: ['documentos'], staleTime: Infinity, queryFn: async () => { leituras++; return [doc({ id: 'a' })]; } };
+    await qc.fetchQuery(opcoes);
+    const tela = new QueryObserver(qc, opcoes);
+    const parar = tela.subscribe(() => undefined);
+    try {
+      await atualizarCacheDocumentos(qc, (lista) => lista.filter((d) => d.id !== 'a'));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(qc.getQueryData(['documentos'])).toEqual([]);
+      expect(leituras).toBe(1);
+    } finally { parar(); qc.clear(); }
   });
 
   it('filtro de validade usa o mesmo critério dos alertas (15 dias, hoje = a vencer)', () => {

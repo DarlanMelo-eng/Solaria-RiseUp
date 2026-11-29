@@ -32,7 +32,7 @@ Abra o `.env` e preencha:
 Depois, suba o PostgreSQL (escolha **uma** das opções):
 
 - **Com Docker:** `docker compose up -d` (cria o usuário `solaria` e os bancos `solaria` e `solaria_test`).
-- **PostgreSQL instalado no Windows (sem Docker):** no PowerShell, com a senha do usuário `postgres` definida na instalação e a mesma senha do `.env` no lugar de `SENHA_AQUI`:
+- **PostgreSQL instalado no Windows (sem Docker):** no PowerShell, com a senha do usuário `postgres` definida na instalação e a mesma senha do `.env` no lugar de `SENHA_AQUI` (neste exemplo, use senha forte composta somente de letras e números):
 
   ```powershell
   # Se "psql" não for reconhecido, use o caminho completo, ex.: & "C:\Program Files\PostgreSQL\16\bin\psql.exe"
@@ -45,12 +45,13 @@ Em seguida, crie as tabelas, o admin e abra o sistema. **Por segurança, `db:mig
 
 ```powershell
 # PowerShell (Windows)
-$env:CONFIRMO_BACKUP="solaria"; npm run db:migrate; Remove-Item Env:CONFIRMO_BACKUP
+$env:CONFIRMO_BACKUP="solaria"; try { npm run db:migrate } finally { Remove-Item Env:CONFIRMO_BACKUP }
 ```
 
 ```bat
 :: Prompt de Comando (cmd.exe)
-set CONFIRMO_BACKUP=solaria&& npm run db:migrate&& set CONFIRMO_BACKUP=
+set CONFIRMO_BACKUP=solaria&& npm run db:migrate
+set CONFIRMO_BACKUP=
 ```
 
 ```bash
@@ -62,6 +63,16 @@ CONFIRMO_BACKUP=solaria npm run db:migrate
 npm run db:seed          # cria o admin e dados de exemplo (pode rodar de novo, não apaga nada)
 npm run dev              # abre em http://localhost:3000
 ```
+
+### Dados de demonstração (opcional)
+
+Para a apresentação acadêmica, após migrar o banco local `solaria_final` e criar o administrador com o seed original, faça backup e execute:
+
+```powershell
+npx --no-install tsx src/lib/db/seed-demonstracao.ts --confirmar=solaria_final
+```
+
+O carregador exige uma `DATABASE_URL` local explícita, sem parâmetros na URL, e nunca roda em produção. Cria dados fictícios e contas de demonstração sem apagar registros; guarde as senhas aleatórias exibidas no terminal em local privado. Use `TEST_DATABASE_URL` exclusivamente com um banco descartável chamado `solaria_test`, em uma URL PostgreSQL explícita sem parâmetros adicionais. O banco da aplicação deve ter outro nome.
 
 As migrações vão de `0000` a `0004` (a `0004` só acrescenta a tabela da foto de perfil). Num banco que já tinha as anteriores, `db:migrate` aplica apenas as que faltam.
 

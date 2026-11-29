@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query';
@@ -133,6 +134,13 @@ describe('Filtros de pendência: só usinas ativas (como os indicadores); "Todas
     expect(r).toMatchObject({ total: 2, vencidas: 1 });
   });
 
+  it('condicionantes em dia: contador e filtro excluem usina inativa', () => {
+    const futuras = conds.map(c => ({ ...c, prazo: '2030-01-01', prazoInicial: '2030-01-01' }));
+    const agora = meioDia('2026-11-26');
+    expect(filtrarCondicionantes(futuras, { situacao: 'em_dia' }, licencasPorId, usinasPorId, agora).map(c => c.id)).toEqual(['ca']);
+    expect(filtrarCondicionantes(futuras, {}, licencasPorId, usinasPorId, agora)).toHaveLength(2);
+  });
+
   it('documentos: validade vencida exclui a usina inativa; sem filtro de validade, aparece', () => {
     const doc = (id: string, usinaId: string): Documento => ({
       id, usinaId, titulo: id, tipo: 'laudo', nomeArquivo: 'a.pdf', mime: 'application/pdf', tamanhoBytes: 1, sha256: 'a'.repeat(64),
@@ -181,8 +189,23 @@ describe('Travas contra regressões de produção', () => {
   it('área logada: todo Link declara prefetch (menu completo; demais desligado)', () => {
     for (const f of ['components/shell.tsx', 'app/(app)/dashboard/page.tsx', 'app/(app)/alertas/page.tsx', 'components/licencas-view.tsx',
       'components/condicionantes-view.tsx', 'components/manutencoes-view.tsx', 'components/documentos-view.tsx', 'app/(app)/usinas/page.tsx', 'app/(app)/usinas/[id]/page.tsx']) {
-      const semPrefetch = ler(f).split('\n').filter((l) => l.includes('<Link ') && !l.includes('prefetch'));
-      expect(semPrefetch, f).toEqual([]);
+      const fonte = ts.createSourceFile(f, ler(f), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+      const invalidos: string[] = [];
+      function visitar(no: ts.Node) {
+        if ((ts.isJsxOpeningElement(no) || ts.isJsxSelfClosingElement(no)) && no.tagName.getText(fonte) === 'Link') {
+          const prop = no.attributes.properties.find((a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && a.name.getText(fonte) === 'prefetch');
+          let pai: ts.Node | undefined = no.parent;
+          while (pai && !ts.isFunctionDeclaration(pai)) pai = pai.parent;
+          const menu = f === 'components/shell.tsx' && pai && ts.isFunctionDeclaration(pai) && pai.name?.text === 'Navegacao';
+          const inicial = prop?.initializer;
+          const valido = prop && (menu ? !inicial || (ts.isJsxExpression(inicial) && inicial.expression?.kind === ts.SyntaxKind.TrueKeyword)
+            : inicial && ts.isJsxExpression(inicial) && inicial.expression?.kind === ts.SyntaxKind.FalseKeyword);
+          if (!valido) invalidos.push(no.getText(fonte));
+        }
+        ts.forEachChild(no, visitar);
+      }
+      visitar(fonte);
+      expect(invalidos, f).toEqual([]);
     }
   });
 });
