@@ -4,7 +4,7 @@ import { condicionanteEdicaoSchema } from '@/schemas/solar';
 import { banco, type Transacao } from '@/lib/db';
 import { condicionantes, licencas, usinas } from '@/lib/db/schema';
 import { registrar } from '@/lib/db/atividades';
-import { bloqueadoPorRelacionamento, codigoPostgres } from '@/lib/db/erros';
+import { bloqueadoPorRelacionamento, restricaoPostgres, codigoPostgres } from '@/lib/db/erros';
 import { formatarCondicionante } from '@/lib/db/formatar';
 import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/lib/http';
 export const runtime = 'nodejs';
@@ -103,6 +103,7 @@ export async function DELETE(req: NextRequest, { params }: Contexto) {
   } catch (e) {
     // Histórico de cumprimentos (RESTRICT): a evidência não pode ser apagada junto.
     if (bloqueadoPorRelacionamento(e)) {
+      if (restricaoPostgres(e) === 'documentos_condicionante_id_fkey') return erro('Exclua antes os documentos desta condicionante', 409);
       return erro('Esta condicionante tem cumprimentos registrados. Para preservar o histórico, encerre-a em vez de excluir', 409);
     }
     throw e;

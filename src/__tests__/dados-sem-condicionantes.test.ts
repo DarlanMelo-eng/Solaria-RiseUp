@@ -106,32 +106,14 @@ testar('/api/dados num banco ainda sem a migração 0002', () => {
     }
   });
 
-  it('erro de permissão (42501) na consulta de condicionantes NÃO é escondido', async () => {
-    // REVOKE SELECT não simula falta de permissão quando TEST_DATABASE_URL usa
-    // um superusuário (como postgres). Injetar o erro apenas na consulta nova
-    // verifica a propagação sem modificar privilégios ou objetos no banco.
-    const consultaOriginal = pool.query.bind(pool) as (...args: unknown[]) => Promise<unknown>;
-    let simulouPermissao = false;
-    const espionagem = vi.spyOn(pool, 'query').mockImplementation(((...args: unknown[]) => {
-      const entrada = args[0];
-      const texto = typeof entrada === 'string'
-        ? entrada
-        : entrada && typeof entrada === 'object' && 'text' in entrada
-          ? String(entrada.text)
-          : '';
-      if (/\bfrom\s+"condicionantes"/i.test(texto)) {
-        simulouPermissao = true;
-        return Promise.reject(Object.assign(new Error('permission denied for table condicionantes'), { code: '42501' }));
-      }
-      return consultaOriginal(...args);
-    }) as typeof pool.query);
+  it('tabela existente sem permissão NÃO é escondida: continua sendo erro (42501)', async () => {
+    await sql(`CREATE TABLE ${ESQUEMA}.condicionantes (LIKE public.condicionantes INCLUDING ALL)`);
+    await sql(`REVOKE SELECT ON ${ESQUEMA}.condicionantes FROM CURRENT_USER`);
     try {
       const erro = await buscarDados().then(() => null, (e: unknown) => e);
-      expect(simulouPermissao, 'a consulta de condicionantes deve receber o erro simulado').toBe(true);
-      expect(erro, 'buscarDados deve propagar o erro 42501').not.toBeNull();
       expect(codigoDoErro(erro)).toBe('42501');
     } finally {
-      espionagem.mockRestore();
+      await sql(`DROP TABLE ${ESQUEMA}.condicionantes`);
     }
   });
 

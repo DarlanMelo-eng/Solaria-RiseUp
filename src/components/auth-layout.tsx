@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { BellRing, ShieldCheck, Wrench } from 'lucide-react';
 import { Marca } from './marca';
+import { SolEmCamadas } from './sol';
+import { AcenderLuz } from './acender-luz';
 
 const DESTAQUES = [
   { Icone: ShieldCheck, titulo: 'Licenças sempre em dia', texto: 'Aviso antes de cada vencimento, por usina.' },
@@ -9,19 +11,24 @@ const DESTAQUES = [
 ];
 
 /**
- * Lado direito das telas de acesso: o nascer do sol do Solaria.
- * Só usa transform e opacity nas animações (baratas para o navegador) e some em telas pequenas.
+ * Lado direito das telas de acesso: o nascer do sol do Solaria (refeito no Lote 18 em camadas de luz;
+ * ver globals.css). Só CSS: transform e opacity nos laços, nenhum JavaScript nem filtro. É decorativo
+ * (aria-hidden), só acende depois que o formulário pode ser usado e some em telas pequenas.
  */
 function PainelSolar() {
   return (
     <aside className="auth-painel relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-center" aria-hidden>
+      <AcenderLuz />
       <div className="auth-ceu" />
-      <div className="auth-sol" />
+      <SolEmCamadas className="auth-sol" />
+      <div className="auth-nevoa" />
       <svg className="auth-ondas" viewBox="0 0 800 160" preserveAspectRatio="none">
-        <path className="auth-onda-sol" d="M0 80 C 100 -10, 200 170, 300 80 S 500 -10, 600 80 S 750 150, 800 80" />
-        <path className="auth-onda-luz" d="M0 80 C 100 170, 200 -10, 300 80 S 500 170, 600 80 S 750 10, 800 80" />
+        <g className="auth-ondas-deriva">
+          <path className="auth-onda-sol" d="M0 80 C 100 -10, 200 170, 300 80 S 500 -10, 600 80 S 750 150, 800 80" />
+          <path className="auth-onda-luz" d="M0 80 C 100 170, 200 -10, 300 80 S 500 170, 600 80 S 750 10, 800 80" />
+        </g>
       </svg>
-      <div className="auth-horizonte" />
+      <div className="auth-horizonte"><span className="auth-reflexo" /></div>
 
       <div className="relative z-10 mx-auto w-full max-w-lg px-12 pt-40">
         <p className="auth-entrar text-xs font-bold uppercase tracking-[0.18em] text-marca-300">Gestão de usinas solares</p>

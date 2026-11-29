@@ -23,10 +23,10 @@ function erroPostgres(e: unknown): { code?: string; constraint?: string } {
   if ('code' in e && typeof e.code === 'string') return e as { code: string; constraint?: string };
   return 'cause' in e ? erroPostgres(e.cause) : {};
 }
-async function falha(promessa: Promise<unknown>, code: string | readonly string[], constraint?: string) {
+async function falha(promessa: Promise<unknown>, code: string, constraint?: string) {
   const erro = await promessa.then(() => null, (e: unknown) => erroPostgres(e));
   expect(erro, 'a operação deveria ter sido recusada pelo banco').not.toBeNull();
-  expect(typeof code === 'string' ? [code] : code).toContain(erro?.code);
+  expect(erro?.code).toBe(code);
   if (constraint) expect(erro?.constraint).toBe(constraint);
 }
 
@@ -39,6 +39,7 @@ testar('Estrutura de condicionantes e histórico de cumprimentos', () => {
   let licencaA: string;
   let licencaB: string;
   let pessoa: string;
+  let codigoRestrict: string;
 
   type Campos = Partial<typeof import('@/lib/db/schema').condicionantes.$inferInsert>;
   /** Condicionante válida; os campos passados substituem os padrões. */
@@ -72,6 +73,10 @@ testar('Estrutura de condicionantes e histórico de cumprimentos', () => {
     orm = await import('drizzle-orm');
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
     await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
+
+    // PostgreSQL 18 mudou o SQLSTATE de violações ON DELETE RESTRICT.
+    const versao = (await pool.query<{ v: number }>("SELECT current_setting('server_version_num')::int AS v")).rows[0].v;
+    codigoRestrict = versao >= 180000 ? '23001' : '23503';
 
     const [usina] = await banco.insert(schema.usinas).values({
       nome: `Usina condicionantes ${randomBytes(4).toString('hex')}`, localizacao: 'Teste', capacidadeKwp: 100, status: 'ativa',
@@ -157,7 +162,7 @@ testar('Estrutura de condicionantes e histórico de cumprimentos', () => {
 
     it('licença com condicionante não pode ser excluída (RESTRICT)', async () => {
       await condicionante({ licencaId: licencaB });
-      await falha(banco.delete(schema.licencas).where(orm.eq(schema.licencas.id, licencaB)), ['23001', '23503'], 'condicionantes_licenca_id_fkey');
+      await falha(banco.delete(schema.licencas).where(orm.eq(schema.licencas.id, licencaB)), codigoRestrict, 'condicionantes_licenca_id_fkey');
     });
 
     it('código é único por licença, sem diferenciar maiúsculas', async () => {
@@ -217,9 +222,9 @@ testar('Estrutura de condicionantes e histórico de cumprimentos', () => {
       await falha(pool.query(`INSERT INTO condicionante_cumprimentos (condicionante_id, calendario, ciclo, prazo_referencia, cumprida_em)
         VALUES ($1, 1, 0, '2027-01-31', '2027-01-30')`, [c.id]), '23502');
       await cumprimento(c.id);
-      await falha(banco.delete(schema.condicionantes).where(orm.eq(schema.condicionantes.id, c.id)), ['23001', '23503'],
+      await falha(banco.delete(schema.condicionantes).where(orm.eq(schema.condicionantes.id, c.id)), codigoRestrict,
         'condicionante_cumprimentos_condicionante_id_fkey');
-      await falha(banco.delete(schema.usuarios).where(orm.eq(schema.usuarios.id, pessoa)), ['23001', '23503'],
+      await falha(banco.delete(schema.usuarios).where(orm.eq(schema.usuarios.id, pessoa)), codigoRestrict,
         'condicionante_cumprimentos_registrado_por_fkey');
     });
 

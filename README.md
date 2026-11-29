@@ -12,8 +12,6 @@ Projeto da **Residência Tecnológica Motiron Technologies, squad 2**.
 
 Você precisa de **Node.js 22+**, **Git** e **PostgreSQL**. O jeito mais fácil de ter o PostgreSQL é o **Docker Desktop**; se preferir, instale o PostgreSQL 16+ direto.
 
-**Atenção:** este projeto ainda **não tem modo demonstração independente do banco**. Para usar login, dashboard e cadastros, o PostgreSQL deve estar ativo e migrado. O `docker-compose.yml` sobe somente o PostgreSQL; o Next.js roda com `npm run dev`.
-
 ```powershell
 git clone <url-do-repositorio>
 cd solaria-management
@@ -31,24 +29,49 @@ Abra o `.env` e preencha:
 | `TEST_DATABASE_URL` | Mesma senha, banco `solaria_test` |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NOME`, `SEED_ADMIN_SENHA` | A primeira conta de administrador (senha com 10+ caracteres) |
 
-Depois:
+Depois, suba o PostgreSQL (escolha **uma** das opções):
+
+- **Com Docker:** `docker compose up -d` (cria o usuário `solaria` e os bancos `solaria` e `solaria_test`).
+- **PostgreSQL instalado no Windows (sem Docker):** no PowerShell, com a senha do usuário `postgres` definida na instalação e a mesma senha do `.env` no lugar de `SENHA_AQUI`:
+
+  ```powershell
+  # Se "psql" não for reconhecido, use o caminho completo, ex.: & "C:\Program Files\PostgreSQL\16\bin\psql.exe"
+  psql -U postgres -c "CREATE ROLE solaria LOGIN PASSWORD 'SENHA_AQUI'"
+  psql -U postgres -c "CREATE DATABASE solaria OWNER solaria"
+  psql -U postgres -c "CREATE DATABASE solaria_test OWNER solaria"
+  ```
+
+Em seguida, crie as tabelas, o admin e abra o sistema. **Por segurança, `db:migrate` só altera um banco que não seja o de testes se você confirmar o nome dele** (faça backup antes, quando já houver dados):
 
 ```powershell
-docker compose up -d     # sobe o PostgreSQL e cria os bancos solaria e solaria_test
-# Verifique se DATABASE_URL aponta para o banco NOVO, nunca para o banco antigo.
-# No PowerShell, a trava de proteção exige a confirmação do nome do banco:
-$env:CONFIRMO_BACKUP='solaria'
-npm run db:migrate       # cria as tabelas no banco NOVO
-Remove-Item Env:CONFIRMO_BACKUP
+# PowerShell (Windows)
+$env:CONFIRMO_BACKUP="solaria"; npm run db:migrate; Remove-Item Env:CONFIRMO_BACKUP
+```
+
+```bat
+:: Prompt de Comando (cmd.exe)
+set CONFIRMO_BACKUP=solaria&& npm run db:migrate&& set CONFIRMO_BACKUP=
+```
+
+```bash
+# macOS/Linux
+CONFIRMO_BACKUP=solaria npm run db:migrate
+```
+
+```powershell
 npm run db:seed          # cria o admin e dados de exemplo (pode rodar de novo, não apaga nada)
 npm run dev              # abre em http://localhost:3000
 ```
 
+As migrações vão de `0000` a `0004` (a `0004` só acrescenta a tabela da foto de perfil). Num banco que já tinha as anteriores, `db:migrate` aplica apenas as que faltam.
+
 > Se a senha tiver caracteres como `@`, `#` ou `/`, eles precisam ser codificados na `DATABASE_URL` (ex.: `@` vira `%40`). Para evitar dor de cabeça, use só letras e números na senha local.
 
-> Sem Docker? Crie os bancos `solaria` e `solaria_test` no seu PostgreSQL e ajuste as duas URLs.
+> `FUSO_HORARIO` (padrão `America/Recife`) define o "hoje" do negócio no servidor: datas de conclusão e de cumprimento e a primeira renderização das telas. No Brasil, `America/Recife` e `America/Sao_Paulo` dão o mesmo dia.
 
-**A primeira visita a cada página no `npm run dev` demora mais.** É o Next.js compilando aquela página na hora; depois fica rápido. No Windows, ajuda muito tirar a pasta do projeto do OneDrive e adicioná-la às exclusões do antivírus.
+**A primeira visita a cada página no `npm run dev` demora mais.** É o Next.js compilando aquela página na hora; depois fica rápido. No Windows, ajuda muito tirar a pasta do projeto do OneDrive e adicioná-la às exclusões do antivírus. **Antes de uma apresentação com `npm run dev`, abra uma vez cada página** (pública, login, dashboard, usinas, licenças, manutenções, condicionantes, documentos, alertas, usuários e perfil) para que nenhuma seja compilada na frente do público.
+
+> Para parar o `npm run dev`, use **Ctrl+C** (não feche a janela à força): assim o cache de compilação é salvo e a próxima abertura é rápida.
 
 ---
 
@@ -114,4 +137,7 @@ O `npm start` se recusa a subir sem: `SESSION_SECRET`, `DATABASE_URL` com `DATAB
 
 Veja [`CONTRIBUTING.md`](CONTRIBUTING.md): fluxo com branches, Pull Requests e o que conferir antes de pedir revisão.
 
-> Situação desta cópia para GitHub: versão até o Lote 13. A API de documentos do Lote 14 ainda não está integrada e telas de anexos ainda não existem. Para a revisão acadêmica veja `docs/ESTADO-DO-PROJETO.md`.
+
+### Lote 19 — homologação
+
+Consulte [docs/LOTE19.md](docs/LOTE19.md) para instalação sem recriar o banco, política de Host/porta, segredo de sessão, convites reais e medição de desempenho.

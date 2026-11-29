@@ -22,7 +22,7 @@ const VARIANTES = {
 export function Button({ variante = 'secundario', carregando, className, children, disabled, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variante?: keyof typeof VARIANTES; carregando?: boolean }) {
   return (
     <button type="button" disabled={disabled || carregando} aria-busy={carregando || undefined} {...p}
-      className={cx('inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-50', VARIANTES[variante], className)}>
+      className={cx('inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm transition enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50', VARIANTES[variante], className)}>
       {carregando && <Loader2 className="size-4 animate-spin" aria-hidden />}
       {children}
     </button>
@@ -33,6 +33,38 @@ export const IconButton = ({ rotulo, className, ...p }: React.ButtonHTMLAttribut
   <button type="button" aria-label={rotulo} title={rotulo} {...p}
     className={cx('rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40', className)} />
 );
+
+const TOM_SEGMENTO = {
+  critico: 'bg-red-50 text-red-700', atencao: 'bg-amber-50 text-amber-800', ok: 'bg-emerald-50 text-emerald-700', neutro: 'bg-slate-100 text-slate-600',
+};
+export type OpcaoSegmento<T extends string> = { valor: T; rotulo: string; total?: number; tom?: keyof typeof TOM_SEGMENTO; dica?: string };
+
+/**
+ * Filtro em segmentos (Lote 18): as opções ficam visíveis, com a contagem de cada uma, em vez de
+ * escondidas num select. Botões com aria-pressed dentro de um grupo rotulado (Tab percorre, Enter ou
+ * Espaço escolhem); quebra em linhas no celular.
+ */
+export function FiltroSegmentado<T extends string>({ rotulo, opcoes, valor, aoMudar, className }: {
+  rotulo: string; opcoes: OpcaoSegmento<T>[]; valor: T; aoMudar: (v: T) => void; className?: string;
+}) {
+  return (
+    <div role="group" aria-label={rotulo} className={cx('inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1', className)}>
+      {opcoes.map((o) => {
+        const ativo = o.valor === valor;
+        return (
+          <button key={o.valor} type="button" aria-pressed={ativo} title={o.dica} onClick={() => aoMudar(o.valor)}
+            className={cx('inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors',
+              ativo ? 'bg-amber-50 font-semibold text-slate-900 ring-1 ring-inset ring-amber-400' : 'text-slate-600 hover:bg-slate-100')}>
+            {o.rotulo}
+            {o.total !== undefined && (
+              <span className={cx('min-w-6 rounded-full px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums', TOM_SEGMENTO[o.total > 0 ? o.tom ?? 'neutro' : 'neutro'])}>{o.total}</span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export const Card = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) => (
   <div {...p} className={cx('rounded-2xl border border-slate-200 bg-white shadow-sm', className)} />

@@ -62,6 +62,7 @@ testar('Sessão revogada: sem laço de redirecionamento', () => {
     }
     process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
     process.env.DATABASE_SSL = 'false';
+    process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
     ({ pool, banco } = await import('@/lib/db'));
     ({ usuarios } = await import('@/lib/db/schema'));

@@ -73,8 +73,10 @@ describe('Regras de tela', () => {
   });
 
   it('filtros por situação (inclusive "em acompanhamento"), usina, licença, categoria e periodicidade', () => {
-    expect(filtrar({ situacao: 'vencida' })).toEqual(['c-vencida', 'c-inativa']);
-    expect(filtrar({ situacao: 'acompanhadas' })).toEqual(['c-vencida', 'c-inativa', 'c-a-vencer', 'c-em-dia']);
+    // Lote 17: situações de pendência contam só usinas ativas (mesmo escopo dos alertas e do dashboard).
+    // A condicionante da usina inativa continua visível sem filtro de situação, na busca e no filtro por usina.
+    expect(filtrar({ situacao: 'vencida' })).toEqual(['c-vencida']);
+    expect(filtrar({ situacao: 'acompanhadas' })).toEqual(['c-vencida', 'c-a-vencer', 'c-em-dia']);
     expect(filtrar({ situacao: 'cumprida' })).toEqual(['c-unica']);
     expect(filtrar({ usinaId: 'u2' })).toEqual(['c-inativa']);
     expect(filtrar({ licencaId: 'l2' })).toEqual(['c-a-vencer']);

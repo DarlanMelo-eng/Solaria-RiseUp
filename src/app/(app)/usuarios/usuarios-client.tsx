@@ -1,17 +1,18 @@
 'use client';
 import { useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, MailPlus, Search, Send, ShieldCheck, UserRound, UserRoundX, Users } from 'lucide-react';
+import { CheckCircle2, MailPlus, Search, Send, ShieldCheck, UserRoundX, Users } from 'lucide-react';
 import { useToast } from '@/components/toast';
 import { Paginacao } from '@/components/paginacao';
-import { ApiError, api } from '@/hooks/useApi';
+import { Avatar } from '@/components/avatar';
+import { ApiError, api, usePerfil } from '@/hooks/useApi';
 import { Badge, Button, Card, Campo, Confirmar, ErroCarga, inputCls, Modal, PageHeader, Skeleton, Vazio } from '@/components/ui';
 import { ROTULO_PAPEL } from '@/lib/permissoes';
 import { criarUsuarioSchema } from '@/schemas/autenticacao';
 import type { Papel } from '@/types/solar';
 import { contar } from '@/utils/texto';
 
-type Usuario = { id: string; email: string; nome: string; papel: Papel; ativo: boolean; criadoEm: string };
+type Usuario = { id: string; email: string; nome: string; papel: Papel; ativo: boolean; criadoEm: string; foto?: string | null };
 type Alteracao = { usuario: Usuario; papel?: Papel; ativo?: boolean };
 /** Como o servidor entrega convites: por e-mail (SMTP) ou só no terminal (desenvolvimento sem SMTP). */
 type Entrega = 'email' | 'terminal';
@@ -28,6 +29,7 @@ const SEM_USUARIOS: Usuario[] = [];
 export function UsuariosClient({ emailAtual }: { emailAtual: string }) {
   const toast = useToast();
   const qc = useQueryClient();
+  const perfil = usePerfil();
   const consulta = useQuery({ queryKey: ['usuarios'], queryFn: () => api<Usuario[]>('/api/usuarios') });
   const [busca, setBusca] = useState('');
   const [pagina, setPagina] = useState(1);
@@ -140,7 +142,7 @@ export function UsuariosClient({ emailAtual }: { emailAtual: string }) {
           <div className="divide-y divide-slate-100">{visiveis.map((u) => {
             const proprio = u.email === emailAtual;
             return <div key={u.id} className="flex flex-col gap-3 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex min-w-0 items-center gap-3"><span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-800"><UserRound className="size-5" /></span>
+              <div className="flex min-w-0 items-center gap-3"><Avatar nome={u.nome} cor={proprio ? perfil.data?.avatarCor ?? 'ambar' : 'ambar'} foto={proprio && perfil.data ? perfil.data.foto : u.foto} />
                 <div className="min-w-0"><p className="truncate font-semibold text-slate-900">{u.nome} {proprio && <span className="font-normal text-slate-500">(você)</span>}</p>
                   <p className="truncate text-sm text-slate-500">{u.email}</p></div>
               </div>

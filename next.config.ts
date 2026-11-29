@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
-import { PHASE_PRODUCTION_SERVER } from 'next/constants';
+import { PHASE_PRODUCTION_SERVER, PHASE_DEVELOPMENT_SERVER } from 'next/constants';
+import { segredoSessaoValido } from './src/lib/segredo-sessao';
 
 /**
  * Confere as variáveis obrigatórias só quando o servidor de produção sobe (`npm start`).
@@ -7,7 +8,7 @@ import { PHASE_PRODUCTION_SERVER } from 'next/constants';
  */
 function validarProducao() {
   const faltando: string[] = [];
-  if ((process.env.SESSION_SECRET ?? '').length < 32) faltando.push('SESSION_SECRET (mínimo 32 caracteres)');
+  if (!segredoSessaoValido(process.env.SESSION_SECRET)) faltando.push('SESSION_SECRET (32 bytes aleatórios em Base64 ou hexadecimal)');
   if (!process.env.DATABASE_URL) faltando.push('DATABASE_URL');
   if (process.env.DATABASE_SSL !== 'true') faltando.push('DATABASE_SSL=true');
   if (!process.env.APP_URL?.startsWith('https://')) faltando.push('APP_URL com https://');
@@ -27,6 +28,11 @@ const cabecalhosSeguranca = [
 
 export default function configuracao(fase: string): NextConfig {
   if (fase === PHASE_PRODUCTION_SERVER) validarProducao();
+  if (fase === PHASE_DEVELOPMENT_SERVER) {
+    if (!segredoSessaoValido(process.env.SESSION_SECRET)) throw new Error('SESSION_SECRET inválido. Gere uma chave local de 32 bytes antes de iniciar.');
+    const app = process.env.APP_URL;
+    if (!app || !/^https?:\/\//.test(app)) throw new Error('APP_URL obrigatória (origem HTTP ou HTTPS).');
+  }
   return {
     poweredByHeader: false,
     reactStrictMode: true,

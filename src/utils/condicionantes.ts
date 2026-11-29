@@ -17,6 +17,12 @@ export interface FiltrosCondicionante {
   periodicidade?: string;
 }
 
+/**
+ * Situações de PENDÊNCIA (as que geram alerta). Como nos alertas e no dashboard, só contam usinas ativas:
+ * ao filtrar por elas, condicionantes de usinas inativas ficam de fora; "Todas" continua mostrando tudo.
+ */
+export const FILTROS_DE_PENDENCIA: readonly NonNullable<FiltrosCondicionante['situacao']>[] = ['vencida', 'a_vencer', 'acompanhadas'];
+
 /** Primeiro as que pedem ação; cumpridas e encerradas por último. */
 export const ORDEM_SITUACAO: Record<SituacaoCondicionante, number> = { vencida: 0, a_vencer: 1, em_dia: 2, cumprida: 3, encerrada: 4 };
 const ACOMPANHADAS: SituacaoCondicionante[] = ['vencida', 'a_vencer', 'em_dia'];
@@ -37,6 +43,7 @@ export function filtrarCondicionantes(
     if (filtros.categoria && c.categoria !== filtros.categoria) return [];
     if (filtros.periodicidade && c.periodicidade !== filtros.periodicidade) return [];
     if (filtros.situacao === 'acompanhadas' ? !ACOMPANHADAS.includes(situacao) : filtros.situacao && situacao !== filtros.situacao) return [];
+    if (filtros.situacao && FILTROS_DE_PENDENCIA.includes(filtros.situacao) && usinasPorId.get(licenca?.usinaId ?? '')?.status !== 'ativa') return [];
     if (q) {
       const usina = licenca ? usinasPorId.get(licenca.usinaId) : undefined;
       const campos = [c.codigo, c.descricao, c.responsavel, licenca?.numero ?? '', licenca?.tipo ?? '', usina?.nome ?? ''];
@@ -49,10 +56,12 @@ export function filtrarCondicionantes(
     .map((x) => x.c);
 }
 
-export function resumirCondicionantes(lista: Condicionante[], agora = new Date()) {
+/** Vencidas, a vencer e em dia contam só usinas ativas (`daUsinaAtiva`), como os alertas; o total conta todas. */
+export function resumirCondicionantes(lista: Condicionante[], agora = new Date(), daUsinaAtiva: (c: Condicionante) => boolean = () => true) {
   const r = { total: lista.length, vencidas: 0, aVencer: 0, emDia: 0, finalizadas: 0 };
   for (const c of lista) {
     const s = situacaoCondicionante(c, agora);
+    if (s !== 'cumprida' && s !== 'encerrada' && !daUsinaAtiva(c)) continue;
     if (s === 'vencida') r.vencidas++;
     else if (s === 'a_vencer') r.aVencer++;
     else if (s === 'em_dia') r.emDia++;

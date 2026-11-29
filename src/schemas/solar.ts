@@ -7,6 +7,11 @@ export const loginSchema = z.object({
   senha: z.string().min(1, 'Informe a senha'),
 });
 
+/** Edição parcial: um corpo vazio (ou só com campos desconhecidos, que o Zod descarta) não altera nada. */
+const ALTERACAO_VAZIA = { error: 'Envie ao menos um campo para alterar' };
+export const comAlteracao = <T extends z.ZodType<Record<string, unknown>>>(schema: T) =>
+  schema.refine((d) => Object.values(d).some((v) => v !== undefined), ALTERACAO_VAZIA);
+
 export const usinaSchema = z.object({
   nome: z.string().trim().min(3, 'Mínimo de 3 caracteres').max(80, 'Máximo de 80 caracteres'),
   localizacao: z
@@ -83,6 +88,31 @@ export const cancelamentoCumprimentoSchema = z.object({
   motivo: z.string().trim().min(5, 'Explique o motivo do cancelamento').max(300, 'Máximo de 300 caracteres'),
 });
 
+const tipoDocumento = z.enum(['licenca', 'laudo', 'relatorio', 'comprovante', 'outro'], { error: 'Tipo de documento inválido' });
+const tituloDocumento = z.string().trim().min(3, 'Informe um título').max(120, 'Máximo de 120 caracteres');
+
+/**
+ * Campos de texto do upload (multipart). O arquivo é validado à parte, pelo conteúdo
+ * (lib/armazenamento.ts). Campos vazios do formulário chegam como "" e viram ausentes.
+ */
+export const documentoEnvioSchema = z.object({
+  usinaId: z.uuid('Identificador de usina inválido'),
+  licencaId: z.uuid('Identificador de licença inválido').optional(),
+  condicionanteId: z.uuid('Identificador de condicionante inválido').optional(),
+  titulo: tituloDocumento,
+  tipo: tipoDocumento,
+  validade: dataISO.optional(),
+}).refine((d) => !d.condicionanteId || d.licencaId, { path: ['licencaId'], error: 'Informe a licença da condicionante' });
+
+/** Edição: só título, tipo e validade (null apaga a validade). Arquivo e vínculos não mudam. */
+export const documentoEdicaoSchema = z.object({
+  titulo: tituloDocumento,
+  tipo: tipoDocumento,
+  validade: dataISO.nullable(),
+}).partial().refine((d) => Object.values(d).some((v) => v !== undefined), { error: 'Envie ao menos um campo para alterar' });
+
+export type DocumentoEnvio = z.infer<typeof documentoEnvioSchema>;
+export type DocumentoEdicao = z.infer<typeof documentoEdicaoSchema>;
 export type CondicionanteDados = z.infer<typeof condicionanteSchema>;
 export type CondicionanteEdicao = z.infer<typeof condicionanteEdicaoSchema>;
 export type CumprimentoDados = z.infer<typeof cumprimentoSchema>;

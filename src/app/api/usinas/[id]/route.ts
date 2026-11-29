@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq, sql } from 'drizzle-orm';
-import { usinaSchema } from '@/schemas/solar';
+import { comAlteracao, usinaSchema } from '@/schemas/solar';
 import { banco } from '@/lib/db';
 import { licencas, manutencoes, usinas } from '@/lib/db/schema';
 import { registrar } from '@/lib/db/atividades';
-import { codigoPostgres } from '@/lib/db/erros';
+import { bloqueadoPorRelacionamento, codigoPostgres, restricaoPostgres } from '@/lib/db/erros';
 import { formatarUsina } from '@/lib/db/formatar';
 import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/lib/http';
 export const runtime = 'nodejs';
@@ -17,12 +17,15 @@ export async function GET(req: NextRequest, { params }: Contexto) {
   const [u] = await banco.select().from(usinas).where(eq(usinas.id, id)).limit(1);
   return u ? NextResponse.json(formatarUsina(u)) : erro('Usina não encontrada', 404);
 }
+// PATCH {} antes: `set({})` sem colunas fazia o Drizzle lançar erro (500). Agora: 422 claro.
+const editarUsina = comAlteracao(usinaSchema.partial());
+
 export async function PATCH(req: NextRequest, { params }: Contexto) {
   const sessao = await exigir(req, 'escrever');
   if (falhou(sessao)) return sessao;
   const { id } = await params;
   if (!idValido(id)) return erro('Identificador inválido', 400);
-  const corpo = await lerCorpo(req, usinaSchema.partial());
+  const corpo = await lerCorpo(req, editarUsina);
   if (!corpo.ok) return corpo.resposta;
   try {
     return await banco.transaction(async (tx) => {
@@ -56,7 +59,12 @@ export async function DELETE(req: NextRequest, { params }: Contexto) {
       return NextResponse.json({ ok: true });
     });
   } catch (e) {
-    if (codigoPostgres(e) === '23503') return erro('Exclua antes as licenças e manutenções desta usina (ou apenas inative-a)', 409);
+    // Documentos não têm pré-consulta: assim a rota não depende da tabela da migração 0003 e funciona
+    // num banco que ainda não a recebeu. A FK RESTRICT protege: 23503 até o PostgreSQL 17, 23001 no 18.
+    if (bloqueadoPorRelacionamento(e)) {
+      if (restricaoPostgres(e) === 'documentos_usina_id_fkey') return erro('Exclua antes os documentos desta usina (ou apenas inative-a)', 409);
+      return erro('Exclua antes as licenças e manutenções desta usina (ou apenas inative-a)', 409);
+    }
     throw e;
   }
 }

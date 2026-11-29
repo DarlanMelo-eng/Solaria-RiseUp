@@ -14,3 +14,10 @@ export const bloqueadoPorRelacionamento = (e: unknown) => {
   const codigo = codigoPostgres(e);
   return codigo === '23503' || codigo === '23001';
 };
+
+/** Nome da restrição que recusou a operação (FK, CHECK ou regra de trigger), quando o PostgreSQL informa. */
+export function restricaoPostgres(e: unknown): string | undefined {
+  if (!e || typeof e !== 'object') return;
+  if ('constraint' in e && typeof e.constraint === 'string') return e.constraint;
+  if ('cause' in e) return restricaoPostgres(e.cause);
+}

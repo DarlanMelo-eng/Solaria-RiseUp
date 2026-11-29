@@ -32,12 +32,57 @@ dialog::backdrop { background: rgb(15 23 42 / 0.6); backdrop-filter: blur(2px); 
 /* ---------- Telas de acesso (login, recuperar e redefinir senha) ---------- */
 .auth-painel { background: linear-gradient(160deg, var(--color-marca-950) 0%, #06303a 60%, #0a3d45 100%); isolation: isolate; }
 .auth-ceu { position: absolute; inset: 0; background: radial-gradient(60% 45% at 50% 34%, rgb(249 183 78 / 0.22), transparent 70%); animation: surgir 1.2s ease-out 0.5s both; }
+/*
+ * Sol do login (Lote 18): camadas independentes, cada uma com seu ritmo, para a luz parecer viva e não
+ * um círculo girando ou pulsando. Atmosfera e halo "respiram" em contrafase, dois feixes de raios
+ * suaves giram muito devagar em sentidos opostos (a interferência entre eles faz a luz cintilar), o
+ * reflexo na superfície do disco passeia e a névoa do horizonte deriva. Só transform e opacity nos
+ * laços (compostos pela GPU, sem repintar); ciclos com ida e volta ou rotação completa, sem saltos.
+ * O nascer (1x por sessão) fica no contêiner; os laços ficam nas camadas internas.
+ */
 .auth-sol {
-  position: absolute; left: 50%; top: 22%; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, #fff1c2, #fac471 55%, #ed9d49);
-  box-shadow: 0 0 60px 18px rgb(249 190 91 / 0.25), 0 0 160px 70px rgb(43 171 166 / 0.12);
-  animation: sol-nascer 1.4s cubic-bezier(0.17, 0.78, 0.24, 1) both;
+  position: absolute; left: 50%; top: 22%; width: 150px; height: 150px; margin-left: -75px;
+  animation: sol-nascer 1.6s cubic-bezier(0.17, 0.78, 0.24, 1) both;
 }
+.sol-camadas > span { position: absolute; border-radius: 50%; pointer-events: none; }
+.sol-atmosfera {
+  inset: -190px; background: radial-gradient(closest-side, rgb(255 196 104 / 0.30), rgb(249 172 76 / 0.13) 35%, rgb(249 172 76 / 0.05) 62%, rgb(249 172 76 / 0.015) 82%, transparent);
+  animation: sol-respirar 9s ease-in-out infinite alternate; will-change: transform, opacity;
+}
+.sol-raios {
+  inset: -120px; opacity: 0.55;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 100%); mask-image: radial-gradient(closest-side, #000 30%, transparent 100%);
+  will-change: transform;
+}
+.sol-raios-a { background: repeating-conic-gradient(from 0deg, transparent 0deg, rgb(255 222 160 / 0.22) 3.5deg, transparent 8deg 22deg); animation: sol-girar 140s linear infinite; }
+.sol-raios-b { background: repeating-conic-gradient(from 9deg, transparent 0deg, rgb(255 238 200 / 0.16) 2.5deg, transparent 5deg 17deg); animation: sol-girar 190s linear infinite reverse; }
+.sol-halo {
+  inset: -34px; background: radial-gradient(closest-side, rgb(255 230 170 / 0.55), rgb(250 190 100 / 0.22) 60%, transparent);
+  animation: sol-respirar 7s ease-in-out -3.5s infinite alternate-reverse; will-change: transform, opacity;
+}
+.sol-disco {
+  inset: 0; overflow: hidden;
+  background: radial-gradient(circle at 40% 36%, #fff6d8 0%, #ffd98f 32%, #f9b85f 66%, #ee9a48 100%);
+  box-shadow: 0 0 0 1px rgb(255 236 190 / 0.35), 0 0 42px 10px rgb(249 190 91 / 0.30);
+}
+.sol-brilho {
+  position: absolute; inset: 10% 18% 38% 14%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 245 / 0.75), transparent);
+  animation: sol-reflexo 11s ease-in-out infinite alternate; will-change: transform, opacity;
+}
+.auth-nevoa { position: absolute; left: -10%; right: -10%; height: 90px; top: calc(22% + 78px); pointer-events: none; }
+.auth-nevoa::before, .auth-nevoa::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 214 150 / 0.20), transparent 70%);
+  animation: nevoa-derivar 23s ease-in-out infinite alternate; will-change: transform, opacity;
+}
+.auth-nevoa::after { inset: 18px 15% -6px 25%; background: radial-gradient(50% 50% at 50% 50%, rgb(136 216 218 / 0.12), transparent 70%); animation-duration: 31s; animation-direction: alternate-reverse; }
+.auth-reflexo {
+  position: absolute; left: 50%; top: -1px; width: 340px; height: 120px; margin-left: -170px;
+  background: radial-gradient(50% 100% at 50% 0%, rgb(249 190 100 / 0.22), transparent 75%);
+  animation: sol-respirar 9s ease-in-out infinite alternate; transform-origin: 50% 0;
+}
+.auth-ondas-deriva { animation: ondas-derivar 18s ease-in-out infinite alternate; will-change: transform; }
 .auth-horizonte {
   position: absolute; left: 0; right: 0; top: calc(22% + 112px); bottom: 0;
   background: linear-gradient(180deg, rgb(4 29 36 / 0.96), var(--color-marca-950) 40%);
@@ -52,60 +97,79 @@ dialog::backdrop { background: rgb(15 23 42 / 0.6); backdrop-filter: blur(2px); 
 .tremer { animation: tremer 0.4s ease-in-out; }
 
 @keyframes sol-nascer { from { opacity: 0; transform: translateY(120px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes sol-respirar { from { opacity: 0.72; transform: scale(0.97); } to { opacity: 1; transform: scale(1.04); } }
+@keyframes sol-girar { to { transform: rotate(360deg); } }
+@keyframes sol-reflexo { 0% { opacity: 0.55; transform: translate(-6%, 4%) scale(0.95); } 100% { opacity: 0.95; transform: translate(10%, -6%) scale(1.06); } }
+@keyframes nevoa-derivar { from { opacity: 0.6; transform: translateX(-4%); } to { opacity: 1; transform: translateX(4%); } }
+@keyframes ondas-derivar { from { transform: translateX(-1.2%); } to { transform: translateX(1.2%); } }
 @keyframes desenhar { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
 @keyframes surgir { from { opacity: 0; } to { opacity: 1; } }
 @keyframes entrar { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes tremer { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
-/* Já viu a abertura nesta sessão, ou prefere menos movimento: tudo aparece pronto. */
+/* O sol só é desenhado depois da hidratação (componente AcenderLuz): o formulário vem primeiro. */
+.auth-painel:not([data-luz]) :is(.auth-sol, .auth-nevoa) { display: none; }
+/* Já viu a abertura nesta sessão: tudo aparece pronto (a luz ambiente continua). */
 .sem-intro :is(.auth-ceu, .auth-sol, .auth-ondas path, .auth-entrar, .auth-formulario) { animation: none; }
+.sem-intro .auth-painel[data-luz] .auth-sol { animation: surgir .5s ease-out both; }
+/* Prefere menos movimento: nem abertura nem laços; o sol fica parado, com a mesma composição. */
 @media (prefers-reduced-motion: reduce) {
-  :is(.auth-ceu, .auth-sol, .auth-ondas path, .auth-entrar, .auth-formulario, .tremer) { animation: none; }
+  :is(.auth-ceu, .auth-sol, .sol-camadas > span, .sol-brilho, .auth-nevoa::before, .auth-nevoa::after, .auth-reflexo, .auth-ondas-deriva,
+    .auth-ondas path, .auth-entrar, .auth-formulario, .tremer) { animation: none; }
+  .sem-intro .auth-painel[data-luz] .auth-sol { animation: none; }
 }
 
-/* ---------- Página pública: identidade independente da área autenticada ---------- */
-.landing-page { background: #051e26; color: #f7f6ed; }
-.landing-cabecalho { background: #041d24; }
-.landing-botao-primario { color: #09252a; background: #f9b74e; box-shadow: 0 8px 28px rgb(249 183 78 / 0.18); transition: background-color .2s, transform .2s; }
-.landing-botao-primario:hover { background: #ffd079; transform: translateY(-2px); }
-.landing-botao-secundario { color: #e5f3f1; border: 1px solid rgb(177 216 217 / .3); background: rgb(255 255 255 / .045); transition: background-color .2s, border-color .2s; }
-.landing-botao-secundario:hover { background: rgb(255 255 255 / .095); border-color: rgb(177 216 217 / .55); }
-.landing-hero { background: #041d24; isolation: isolate; }
-.landing-luz-hero {
-  background:
-    radial-gradient(ellipse 40% 55% at 85% 53%, rgb(20 119 133 / .22), transparent 100%),
-    radial-gradient(ellipse 44% 43% at 48% 111%, rgb(21 123 121 / .24), transparent 100%),
-    linear-gradient(160deg, #041d24 0%, #061e26 55%, #082b2e 100%);
+/* ---------- Página pública (Lote 18): céu de amanhecer, sol em camadas e campo solar ---------- */
+.landing-page { background: #041d24; color: #f7f4ea; }
+.landing-titulo { letter-spacing: -0.045em; text-wrap: balance; }
+/* Sem cor aqui: CSS fora de camada venceria as classes do Tailwind (text-…) de cada seção. */
+.landing-h2 { font-size: clamp(2rem, 4.2vw, 3.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; text-wrap: balance; }
+.landing-link { transition: color .2s; }
+.landing-link:hover { color: #fff; }
+.landing-botao-primario { color: #09252a; background: #f9b74e; transition: background-color .2s, transform .2s, box-shadow .2s; }
+.landing-botao-primario:hover { background: #ffd079; transform: translateY(-1px); box-shadow: 0 10px 30px rgb(249 183 78 / .25); }
+.landing-botao-primario:active { transform: translateY(0); }
+.landing-seta { transition: transform .2s; }
+.landing-botao-primario:hover .landing-seta { transform: translateX(3px); }
+.landing-botao-secundario { color: #e5f3f1; border: 1px solid rgb(177 216 217 / .35); transition: background-color .2s, border-color .2s; }
+.landing-botao-secundario:hover { background: rgb(255 255 255 / .07); border-color: rgb(177 216 217 / .6); }
+
+/* Hero: o céu clareia em direção ao sol; o campo solar ocupa a base. */
+.landing-ceu { background: radial-gradient(70% 60% at 72% 78%, #0f4a53 0%, transparent 70%), linear-gradient(180deg, #031a21 0%, #062a33 55%, #0b3c45 100%); }
+.landing-hero { --horizonte: clamp(11rem, 30vw, 21rem); }
+.landing-hero-conteudo { padding-bottom: calc(var(--horizonte) + 9rem); }
+@media (min-width: 1024px) { .landing-hero-conteudo { padding-bottom: calc(var(--horizonte) + 4.5rem); } }
+.landing-sol { position: absolute; z-index: -1; width: 210px; height: 210px; left: 68%; margin-left: -105px; bottom: calc(var(--horizonte) - 90px); animation: sol-nascer 1.8s cubic-bezier(0.17, 0.78, 0.24, 1) both; }
+.landing-horizonte { z-index: 0; height: var(--horizonte); border-top: 1px solid rgb(236 199 125 / .4); background: #06252d; }
+.landing-horizonte::after { content: ''; position: absolute; inset: -1px 0 auto; height: 70%; background: radial-gradient(36% 100% at 68% 0%, rgb(249 190 100 / .24), transparent 75%); pointer-events: none; }
+.campo-solar { position: absolute; inset: 0; width: 100%; height: 100%; }
+.campo-reflexo { animation: campo-reflexo 16s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+@keyframes campo-reflexo { from { opacity: .7; transform: translateX(-10%) scale(.95); } to { opacity: 1; transform: translateX(30%) scale(1.05); } }
+
+/* Seções */
+.landing-papel { background: #f3f7f6; color: #10343a; }
+.landing-escuro { background: #062a33; }
+.mini { border-radius: 20px; background: #fff; padding: 1.25rem; border: 1px solid #dfe9e7; box-shadow: 0 1px 2px rgb(11 48 55 / .04), 0 12px 32px -12px rgb(11 48 55 / .10); }
+.mini-claro { padding: 1.25rem 1.5rem; }
+.landing-passo-numero { display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; border-radius: 999px; background: #0b3a44; color: #f9b74e; font-weight: 800; }
+@media (min-width: 768px) {
+  .landing-passo:not(:last-child)::after { content: ''; position: absolute; top: 1.25rem; left: 3.25rem; right: -1.75rem; height: 1px; background: #c9dbd8; }
 }
-.landing-etiqueta { color: #88d8da; border: 1px solid rgb(107 204 207 / .27); background: rgb(20 105 116 / .14); }
-.landing-texto-gradiente { background: linear-gradient(105deg, #72d2e1 5%, #a5d9c5 53%, #f8c47b 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.landing-previa { padding-top: 68px; }
-.landing-painel { background: linear-gradient(165deg, #113c45, #0a2832); transform: perspective(1100px) rotateY(-3deg) rotateX(1deg); }
-.landing-amanhecer { position: absolute; top: -30px; right: 6%; width: 78%; height: 240px; overflow: hidden; pointer-events: none; }
-.landing-amanhecer-halo { position: absolute; width: 400px; height: 400px; left: 50%; top: -92px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgb(250 189 98 / .26) 0%, rgb(38 170 165 / .1) 32%, transparent 69%); }
-.landing-amanhecer-sol {
-  position: absolute; left: 50%; top: 13px; width: 108px; height: 108px; margin-left: -54px;
-  border-radius: 50%; background: radial-gradient(circle at 36% 32%, #ffefb5, #fac471 57%, #ed9d49 100%);
-  box-shadow: 0 0 35px 12px rgb(249 190 91 / .22), 0 0 100px 44px rgb(43 171 166 / .14);
-  animation: landing-sol-nascer 1.7s cubic-bezier(.17,.78,.24,1) both;
-}
-.landing-amanhecer-horizonte { position: absolute; inset: 119px 0 auto; height: 1px; background: linear-gradient(to right, transparent, rgb(236 199 125 / .45), transparent); }
-.landing-secao-clara { background: #f7faf7; }
-.landing-secao-verde { background: #eaf3ed; }
-.landing-secao-escura { background: linear-gradient(115deg, #082d36, #05212a); }
-.landing-cta { background: #f7faf7; }
-.landing-sobretitulo { color: #18898d; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .16em; }
-.landing-icone-ciano { color: #157e92; background: #ddf2f4; }
-.landing-icone-ambar { color: #a36807; background: #fff2d8; }
-.landing-icone-verde { color: #25866c; background: #e1f5eb; }
-.landing-card-recurso { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.landing-card-recurso:hover { transform: translateY(-4px); border-color: #b4dbd6; box-shadow: 0 18px 42px rgb(11 48 55 / .08); }
-@keyframes landing-sol-nascer { from { opacity: 0; transform: translateY(90px) scale(.83); } to { opacity: 1; transform: translateY(0) scale(1); } }
-@media (max-width: 1023px) { .landing-painel { transform: none; } }
+
+/* Revelação ao rolar: só existe com JavaScript (componente RevelarAoRolar) e sem movimento reduzido. */
+[data-revelar] { transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+[data-revelar='aguardando'] { opacity: 0; transform: translateY(24px); }
+[data-revelar] .mini-barra { transition: transform 1s cubic-bezier(.2, .7, .2, 1) .25s; transform-origin: left; }
+[data-revelar='aguardando'] .mini-barra { transform: scaleX(0); }
+[data-revelar] .mini-marco, [data-revelar] .mini-cartao { transition: opacity .5s ease, transform .5s ease; transition-delay: calc(.3s + var(--atraso, 0ms)); }
+[data-revelar='aguardando'] :is(.mini-marco, .mini-cartao) { opacity: 0; transform: translateY(8px); }
+
+@media (max-width: 767px) { .landing-sol { width: 140px; height: 140px; left: 72%; margin-left: -70px; bottom: calc(var(--horizonte) - 60px); } }
 @media (prefers-reduced-motion: reduce) {
-  .landing-amanhecer-sol { animation: none; }
-  .landing-botao-primario, .landing-botao-secundario, .landing-card-recurso { transition: none; }
-  .landing-botao-primario:hover, .landing-card-recurso:hover { transform: none; }
+  .landing-sol, .campo-reflexo { animation: none; }
+  [data-revelar], [data-revelar] * { transition: none !important; }
+  .landing-botao-primario, .landing-botao-secundario, .landing-seta { transition: none; }
+  .landing-botao-primario:hover, .landing-botao-primario:hover .landing-seta { transform: none; }
 }
 
 /* ---------- Área autenticada ---------- */
@@ -132,13 +196,27 @@ dialog::backdrop { background: rgb(15 23 42 / 0.6); backdrop-filter: blur(2px); 
 .tema-escuro .bg-amber-50 { background-color: #513e24 !important; }
 .tema-escuro .text-amber-700, .tema-escuro .text-amber-800 { color: #f8d285 !important; }
 .tema-escuro .bg-red-50 { background-color: #472930 !important; }
-.tema-escuro .text-red-700, .tema-escuro .text-red-800 { color: #ffb7bd !important; }
+.tema-escuro .text-red-600, .tema-escuro .text-red-700, .tema-escuro .text-red-800 { color: #ffb7bd !important; }
 .tema-escuro .bg-emerald-50 { background-color: #193f36 !important; }
 .tema-escuro .text-emerald-700 { color: #a2f2ca !important; }
 .tema-escuro .bg-sky-50 { background-color: #153c54 !important; }
 .tema-escuro .text-sky-700, .tema-escuro .text-sky-800 { color: #a6dcfa !important; }
 .tema-escuro .bg-amber-50.text-slate-900 { color: #fae7be !important; }
 .tema-escuro .hover\:bg-slate-50:hover, .tema-escuro .hover\:bg-slate-100:hover { background-color: #2b4955 !important; }
+/* Microinterações (Lote 18): curtas, só transform e opacity, sem atrasar nada. */
+.pagina-entrar { animation: pagina-entrar .22s ease-out both; }
+@keyframes pagina-entrar { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+dialog[open] { animation: dialogo-abrir .18s cubic-bezier(.2, .8, .2, 1); }
+dialog[open]::backdrop { animation: surgir .18s ease-out; }
+@keyframes dialogo-abrir { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+.menu-gaveta { animation: gaveta-abrir .22s cubic-bezier(.2, .8, .2, 1); }
+.menu-veu { animation: surgir .22s ease-out; }
+@keyframes gaveta-abrir { from { transform: translateX(-100%); } to { transform: none; } }
+/* Troca de tema: as superfícies principais mudam de cor suavemente em vez de piscar. */
+/* Em @layer base: assim a classe "transition" do Tailwind (botões, cartões) continua valendo onde existir. */
+@layer base { .app-interface :is(.bg-white, .app-topbar, .menu-lateral) { transition: background-color .25s ease, border-color .25s ease; } }
+
 @media (prefers-reduced-motion: reduce) {
+  dialog[open], dialog[open]::backdrop, .pagina-entrar, .menu-gaveta, .menu-veu { animation: none; }
   .app-interface, .app-interface * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }

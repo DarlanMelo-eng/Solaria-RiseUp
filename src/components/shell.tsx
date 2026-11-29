@@ -1,43 +1,45 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Bell, ChevronLeft, ChevronRight, ClipboardCheck, LayoutDashboard, LogOut, Menu, Moon, Pin, PinOff, RefreshCw, ShieldCheck, Sun, UserRound, Users, Wrench, X } from 'lucide-react';
-import { useAtualizarPerfil, useDados, usePerfil } from '@/hooks/useApi';
+import { Bell, ChevronLeft, ChevronRight, ClipboardCheck, FileText, LayoutDashboard, LogOut, Menu, Moon, Pin, PinOff, RefreshCw, ShieldCheck, Sun, UserRound, Users, Wrench, X } from 'lucide-react';
+import { useAtualizarPerfil, useDados, useDocumentos, usePerfil } from '@/hooks/useApi';
 import { ROTULO_PAPEL } from '@/lib/permissoes';
 import { PERFIL_PADRAO, type MenuModo, type Tema } from '@/schemas/perfil';
-import { COR_AVATAR, iniciais } from '@/lib/avatar';
-import { montarAlertas } from '@/utils/datas';
+import { Avatar } from '@/components/avatar';
+import { useAlertas } from '@/hooks/useAlertas';
 import { Marca } from './marca';
 import { useToast } from './toast';
 import { cx, TelaCarregando } from './ui';
 
+/*
+ * Prefetch (Lote 17, medido): os itens do menu buscam a página inteira com antecedência (`prefetch`),
+ * então o clique não espera o servidor. Os demais links da área logada usam prefetch={false}: em
+ * páginas dinâmicas o prefetch automático do Next não traz nada aproveitável e gerava 15 a 28
+ * requisições inúteis por página aberta.
+ */
 const NAV = [
   { href: '/dashboard', rotulo: 'Dashboard', Icone: LayoutDashboard },
   { href: '/usinas', rotulo: 'Usinas', Icone: Sun },
   { href: '/licencas', rotulo: 'Licenças', Icone: ShieldCheck },
   { href: '/condicionantes', rotulo: 'Condicionantes', Icone: ClipboardCheck },
   { href: '/manutencoes', rotulo: 'Manutenções', Icone: Wrench },
+  { href: '/documentos', rotulo: 'Documentos', Icone: FileText },
   { href: '/alertas', rotulo: 'Alertas', Icone: Bell },
   { href: '/perfil', rotulo: 'Meu perfil', Icone: UserRound },
   { href: '/usuarios', rotulo: 'Usuários', Icone: Users },
 ];
 
-function useAlertas() {
-  const { usinas, licencas, manutencoes } = useDados();
-  return useMemo(() => montarAlertas(usinas, licencas, manutencoes), [usinas, licencas, manutencoes]);
-}
-
 function Navegacao({ compacta, papel, aoNavegar }: { compacta: boolean; papel?: string; aoNavegar?: () => void }) {
   const pathname = usePathname();
-  const total = useAlertas().length;
+  const total = useAlertas().alertas.length;
   return (
     <nav aria-label="Principal" className="flex-1 space-y-1 px-2.5">
       {NAV.filter((item) => item.href !== '/usuarios' || papel === 'admin').map(({ href, rotulo, Icone }) => {
         const ativo = pathname === href || pathname.startsWith(`${href}/`);
         return (
-          <Link key={href} href={href} onClick={aoNavegar} title={compacta ? rotulo : undefined} aria-label={compacta ? rotulo : undefined} aria-current={ativo ? 'page' : undefined}
+          <Link prefetch key={href} href={href} onClick={aoNavegar} title={compacta ? rotulo : undefined} aria-label={compacta ? rotulo : undefined} aria-current={ativo ? 'page' : undefined}
             className={cx('flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors', ativo ? 'bg-sol-400 text-marca-950 shadow-sm' : 'text-marca-200/85 hover:bg-white/8 hover:text-white')}>
             <Icone className="size-5 shrink-0" aria-hidden />
             {!compacta && <span className="min-w-0 truncate">{rotulo}</span>}
@@ -51,7 +53,7 @@ function Navegacao({ compacta, papel, aoNavegar }: { compacta: boolean; papel?: 
 
 function MarcaMenu({ compacta }: { compacta: boolean }) {
   return (
-    <Link href="/dashboard" title="Voltar ao dashboard" aria-label="Solaria — voltar ao dashboard"
+    <Link prefetch={false} href="/dashboard" title="Voltar ao dashboard" aria-label="Solaria — voltar ao dashboard"
       className={cx('flex min-h-18 items-center px-5 py-5', compacta && 'justify-center px-2')}>
       <Marca tom="claro" compacta={compacta} />
     </Link>
@@ -59,7 +61,7 @@ function MarcaMenu({ compacta }: { compacta: boolean }) {
 }
 
 function Sino() {
-  const alertas = useAlertas();
+  const { alertas, carregando, erro, recarregar } = useAlertas();
   const [aberto, setAberto] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -72,21 +74,23 @@ function Sino() {
   }, [aberto]);
   return (
     <div ref={ref} className="relative">
-      <button onClick={() => setAberto((v) => !v)} aria-expanded={aberto} aria-label={`Alertas (${alertas.length})`}
+      <button onClick={() => setAberto((v) => !v)} aria-expanded={aberto} aria-label={carregando ? 'Alertas (carregando)' : erro ? 'Alertas (indisponíveis)' : `Alertas (${alertas.length})`}
         className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100">
         <Bell className="size-5" />
         {alertas.length > 0 && <span className="absolute right-0.5 top-0.5 flex size-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">{alertas.length > 9 ? '9+' : alertas.length}</span>}
       </button>
       {aberto && (
         <div className="absolute right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-          {alertas.length === 0 ? <p className="p-4 text-center text-sm text-slate-500">Tudo em dia. Nenhum alerta.</p> :
+          {carregando ? <p className="p-4 text-center text-sm text-slate-500" aria-busy="true">Carregando alertas…</p> :
+            erro ? <p className="p-4 text-center text-sm text-slate-600">Não foi possível carregar os alertas. <button type="button" onClick={recarregar} className="font-semibold text-amber-700 hover:underline">Tentar novamente</button></p> :
+            alertas.length === 0 ? <p className="p-4 text-center text-sm text-slate-500">Tudo em dia. Nenhum alerta.</p> :
             <ul>{alertas.slice(0, 5).map((a) => <li key={a.id}>
-              <Link href={a.href} onClick={() => setAberto(false)} className="flex gap-3 rounded-lg p-2.5 hover:bg-slate-50">
+              <Link prefetch={false} href={a.href} onClick={() => setAberto(false)} className="flex gap-3 rounded-lg p-2.5 hover:bg-slate-50">
                 <span className={cx('mt-1.5 size-2 shrink-0 rounded-full', a.gravidade === 'critica' ? 'bg-red-500' : 'bg-amber-400')} aria-hidden />
                 <span className="text-sm"><span className="block font-medium text-slate-900">{a.titulo}</span><span className="text-xs text-slate-500">{a.detalhe}</span></span>
               </Link>
             </li>)}</ul>}
-          <Link href="/alertas" onClick={() => setAberto(false)} className="mt-1 block rounded-lg border-t border-slate-100 p-2.5 text-center text-sm font-semibold text-amber-700 hover:bg-slate-50">Ver todos os alertas</Link>
+          <Link prefetch={false} href="/alertas" onClick={() => setAberto(false)} className="mt-1 block rounded-lg border-t border-slate-100 p-2.5 text-center text-sm font-semibold text-amber-700 hover:bg-slate-50">Ver todos os alertas</Link>
         </div>
       )}
     </div>
@@ -95,9 +99,13 @@ function Sino() {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const qc = useQueryClient();
+  const caminho = usePathname();
   const toast = useToast();
   const { data: perfil } = usePerfil();
-  const { recarregar, atualizando } = useDados();
+  const { recarregar, atualizando, desatualizado } = useDados();
+  const docs = useDocumentos();
+  // A revalidação falhou mas há dados na tela: mostra, avisando que podem não ser os atuais.
+  const avisoDesatualizado = desatualizado || docs.desatualizado;
   const atualizar = useAtualizarPerfil();
   const [menuAberto, setMenuAberto] = useState(false);
   const [saindo, setSaindo] = useState(false);
@@ -172,8 +180,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </aside>}
 
       {menuAberto && <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Menu lateral">
-        <button type="button" className="absolute inset-0 w-full bg-slate-950/65" aria-label="Fechar menu lateral" onClick={() => setMenuAberto(false)} />
-        <aside className="menu-lateral relative flex h-full w-72 max-w-[85vw] flex-col">
+        <button type="button" className="menu-veu absolute inset-0 w-full bg-slate-950/65" aria-label="Fechar menu lateral" onClick={() => setMenuAberto(false)} />
+        <aside className="menu-lateral menu-gaveta relative flex h-full w-72 max-w-[85vw] flex-col">
           <button onClick={() => setMenuAberto(false)} aria-label="Fechar menu" className="absolute right-1 top-1 z-10 rounded-lg p-2 text-slate-300 hover:bg-white/10"><X className="size-4" /></button>
           {painel(false, () => setMenuAberto(false))}
         </aside>
@@ -192,8 +200,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               {escuro ? <Sun className="size-5" /> : <Moon className="size-5" />}
             </button>
             <Sino />
-            <Link href="/perfil" className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-slate-100" title="Editar meu perfil">
-              <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold', COR_AVATAR[avatarCor])}>{iniciais(perfil?.nome ?? 'Solaria')}</span>
+            <Link prefetch={false} href="/perfil" className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-slate-100" title="Editar meu perfil" aria-label={perfil ? `Meu perfil: ${perfil.nome}` : 'Meu perfil'}>
+              <Avatar nome={perfil?.nome ?? 'Solaria'} cor={avatarCor} foto={perfil?.foto} />
               {perfil && <span className="hidden text-right leading-tight sm:block"><span className="block text-sm font-semibold text-slate-900">{perfil.nome}</span><span className="block text-xs text-slate-500">{ROTULO_PAPEL[perfil.papel]}</span></span>}
             </Link>
             <button onClick={sair} disabled={saindo} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50" aria-label="Sair do sistema">
@@ -201,8 +209,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
         </header>
+        {avisoDesatualizado && (
+          <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 md:px-8">
+            Não foi possível atualizar os dados agora. Você está vendo a última versão carregada.{' '}
+            <button type="button" disabled={atualizando || docs.atualizando} onClick={() => { recarregar(); if (docs.desatualizado) docs.recarregar(); }}
+              className="font-semibold underline underline-offset-2 hover:no-underline disabled:opacity-50">Tentar novamente</button>
+          </div>
+        )}
         <main className="mx-auto max-w-7xl p-4 md:p-8">
-          <Suspense fallback={<TelaCarregando />}>{children}</Suspense>
+          {/* A chave pelo caminho faz cada página nova entrar com uma transição curta (ver globals.css). */}
+          <div key={caminho} className="pagina-entrar"><Suspense fallback={<TelaCarregando />}>{children}</Suspense></div>
         </main>
         <footer className="px-4 pb-6 text-center text-xs text-slate-400">Solaria Management · Seus dados, sua gestão</footer>
       </div>

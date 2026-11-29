@@ -25,6 +25,8 @@ export type Perfil = {
   menuModo: MenuModo;
   menuFixado: boolean;
   avatarCor: CorAvatar;
+  /** URL versionada da foto de perfil (Lote 18), ou null para o avatar com iniciais. */
+  foto: string | null;
 };
 
 export const PERFIL_PADRAO = {

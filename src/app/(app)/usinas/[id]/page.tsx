@@ -6,11 +6,15 @@ import { ArrowLeft, Lock, MapPin, Pencil } from 'lucide-react';
 import { BadgeUsina, Button, Card, ErroCarga, PageHeader, Skeleton, Vazio, cx } from '@/components/ui';
 import { UsinaModal } from '@/components/formularios';
 import { CondicionantesView } from '@/components/condicionantes-view';
+import { DocumentosView } from '@/components/documentos-view';
 import { LicencasView } from '@/components/licencas-view';
 import { ManutencoesView } from '@/components/manutencoes-view';
 import { useDados, useSessao } from '@/hooks/useApi';
+import { meioDia } from '@/hooks/useAlertas';
+import { useHoje } from '@/hooks/useHoje';
+import { useAlertas } from '@/hooks/useAlertas';
 import { pode } from '@/lib/permissoes';
-import { calcularStatusLicenca, formatarCapacidade, manutencaoAtrasada, montarAlertas } from '@/utils/datas';
+import { calcularStatusLicenca, formatarCapacidade, manutencaoAtrasada } from '@/utils/datas';
 import { Link2 } from 'lucide-react';
 import { contar } from '@/utils/texto';
 
@@ -19,6 +23,7 @@ const ABAS = [
   { id: 'licencas', rotulo: 'Licenças' },
   { id: 'condicionantes', rotulo: 'Condicionantes' },
   { id: 'manutencoes', rotulo: 'Manutenções' },
+  { id: 'documentos', rotulo: 'Documentos' },
 ] as const;
 
 export default function DetalheUsina() {
@@ -30,39 +35,42 @@ export default function DetalheUsina() {
   const { data: sessao } = useSessao();
   const { usinas, licencas, manutencoes, carregando, erro, recarregar } = useDados();
   const [editando, setEditando] = useState(false);
+  const pendencias = useAlertas();
+  const alertasDaUsina = useMemo(() => pendencias.alertas.filter((a) => a.usinaId === id), [pendencias.alertas, id]);
 
+  const hoje = useHoje(); // muda à meia-noite
   const usina = usinas.find((u) => u.id === id);
   const info = useMemo(() => {
+    const agora = meioDia(hoje);
     const lic = licencas.filter((l) => l.usinaId === id);
     const man = manutencoes.filter((m) => m.usinaId === id);
     return {
       lic: lic.length,
-      pendentes: lic.filter((l) => calcularStatusLicenca(l.dataValidade) !== 'valida').length,
+      pendentes: lic.filter((l) => calcularStatusLicenca(l.dataValidade, agora) !== 'valida').length,
       abertas: man.filter((m) => m.status !== 'concluida').length,
-      atrasadas: man.filter((m) => manutencaoAtrasada(m)).length,
-      alertas: montarAlertas(usinas, licencas, manutencoes).filter((a) => a.usinaId === id),
+      atrasadas: man.filter((m) => manutencaoAtrasada(m, agora)).length,
     };
-  }, [usinas, licencas, manutencoes, id]);
+  }, [licencas, manutencoes, id, hoje]);
 
   if (erro) return <ErroCarga onTentar={recarregar} />;
   if (carregando) return <Skeleton className="h-64" />;
   if (!usina) {
     return (
-      <Card><Vazio titulo="Usina não encontrada" texto="Ela pode ter sido excluída." acao={<Link href="/usinas" className="font-semibold text-amber-700 hover:underline">Voltar para usinas</Link>} /></Card>
+      <Card><Vazio titulo="Usina não encontrada" texto="Ela pode ter sido excluída." acao={<Link prefetch={false} href="/usinas" className="font-semibold text-amber-700 hover:underline">Voltar para usinas</Link>} /></Card>
     );
   }
   const somenteLeitura = usina.status === 'inativa';
 
   return (
     <>
-      <Link href="/usinas" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-900"><ArrowLeft className="size-4" aria-hidden />Usinas</Link>
+      <Link prefetch={false} href="/usinas" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-900"><ArrowLeft className="size-4" aria-hidden />Usinas</Link>
       <PageHeader titulo={usina.nome}
         descricao={`${usina.localizacao} · ${formatarCapacidade(usina.capacidadeKwp)}`}
         acoes={<><BadgeUsina status={usina.status} />{pode(sessao?.papel, 'escrever') && <Button onClick={() => setEditando(true)}><Pencil className="size-4" aria-hidden />Editar</Button>}</>} />
 
       {somenteLeitura && (
         <div role="status" className="mb-4 flex items-center gap-2 rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-sm text-slate-700">
-          <Lock className="size-4 shrink-0" aria-hidden /> Usina inativa: licenças, condicionantes e manutenções ficam somente para consulta. Reative-a para fazer alterações.
+          <Lock className="size-4 shrink-0" aria-hidden /> Usina inativa: licenças, condicionantes, manutenções e documentos ficam somente para consulta. Reative-a para fazer alterações.
         </div>
       )}
 
@@ -89,10 +97,13 @@ export default function DetalheUsina() {
           </div>
           <Card className="p-5">
             <h2 className="flex items-center gap-2 font-semibold text-slate-900"><MapPin className="size-4 text-amber-500" aria-hidden />Requer atenção</h2>
-            {info.alertas.length === 0 ? <p className="py-4 text-sm text-slate-500">{somenteLeitura ? 'Usinas inativas não geram alertas.' : 'Nenhuma pendência para esta usina.'}</p> : (
+            {somenteLeitura ? <p className="py-4 text-sm text-slate-500">Usinas inativas não geram alertas.</p>
+              : pendencias.carregando ? <Skeleton className="mt-3 h-16" />
+              : pendencias.erro ? <p className="py-4 text-sm text-slate-600">Não foi possível carregar os alertas. <button type="button" onClick={pendencias.recarregar} className="font-semibold text-amber-700 hover:underline">Tentar novamente</button></p>
+              : alertasDaUsina.length === 0 ? <p className="py-4 text-sm text-slate-500">Nenhuma pendência para esta usina.</p> : (
               <ul className="mt-3 divide-y divide-slate-100">
-                {info.alertas.map((a) => (
-                  <li key={a.id}><Link href={a.href} className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-amber-700"><span><span className="font-medium">{a.titulo}</span><span className="block text-xs text-slate-500">{a.detalhe}</span></span><Link2 className="size-4 text-slate-300" aria-hidden /></Link></li>
+                {alertasDaUsina.map((a) => (
+                  <li key={a.id}><Link prefetch={false} href={a.href} className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-amber-700"><span><span className="font-medium">{a.titulo}</span><span className="block text-xs text-slate-500">{a.detalhe}</span></span><Link2 className="size-4 text-slate-300" aria-hidden /></Link></li>
                 ))}
               </ul>
             )}
@@ -102,6 +113,7 @@ export default function DetalheUsina() {
       {aba === 'licencas' && <div role="tabpanel"><LicencasView usinaId={id} /></div>}
       {aba === 'condicionantes' && <div role="tabpanel"><CondicionantesView usinaId={id} /></div>}
       {aba === 'manutencoes' && <div role="tabpanel"><ManutencoesView usinaId={id} /></div>}
+      {aba === 'documentos' && <div role="tabpanel"><DocumentosView usinaId={id} /></div>}
 
       {editando && <UsinaModal usina={usina} onFechar={() => setEditando(false)} />}
     </>
