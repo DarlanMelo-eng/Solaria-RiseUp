@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { randomBytes } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { criarUsuarioSchema, atualizarUsuarioSchema } from '@/schemas/autenticacao';
-import { banco } from '@/lib/db';
-import { usuarios } from '@/lib/db/schema';
+import { banco, pool } from '@/lib/db';
+import { usuarios, fotosPerfil } from '@/lib/db/schema';
 import { registrar } from '@/lib/db/atividades';
 import { codigoPostgres } from '@/lib/db/erros';
 import { emitirToken, enviarLinkRecuperacao } from '@/lib/recuperacao';
@@ -14,9 +14,21 @@ export const runtime = 'nodejs';
 export async function GET(req: NextRequest) {
   const sessao = await exigir(req, 'gerir_usuarios');
   if (falhou(sessao)) return sessao;
-  const encontrados = await banco.select({ id: usuarios.id, email: usuarios.email, nome: usuarios.nome,
-    papel: usuarios.papel, ativo: usuarios.ativo, criadoEm: usuarios.criadoEm }).from(usuarios);
-  return NextResponse.json(encontrados, { headers: { 'Cache-Control': 'no-store' } });
+  const campos = { id: usuarios.id, email: usuarios.email, nome: usuarios.nome,
+    papel: usuarios.papel, ativo: usuarios.ativo, criadoEm: usuarios.criadoEm };
+  try {
+    const encontrados = await banco.select({ ...campos, sha256: fotosPerfil.sha256 }).from(usuarios)
+      .leftJoin(fotosPerfil, eq(fotosPerfil.usuarioId, usuarios.id));
+    return NextResponse.json(encontrados.map(({ sha256, ...u }) => ({ ...u,
+      foto: sha256 ? `/api/usuarios/${u.id}/foto?v=${sha256.slice(0, 16)}` : null,
+    })), { headers: { 'Cache-Control': 'no-store' } });
+  } catch (e) {
+    if (codigoPostgres(e) !== '42P01') throw e;
+    const { rows } = await pool.query<{ falta: boolean }>("SELECT to_regclass('fotos_perfil') IS NULL AS falta");
+    if (!rows[0]?.falta) throw e;
+    const encontrados = await banco.select(campos).from(usuarios);
+    return NextResponse.json(encontrados.map((u) => ({ ...u, foto: null })), { headers: { 'Cache-Control': 'no-store' } });
+  }
 }
 export async function POST(req: NextRequest) {
   const sessao = await exigir(req, 'gerir_usuarios');

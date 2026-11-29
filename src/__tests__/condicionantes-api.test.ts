@@ -1,3 +1,4 @@
+import { validarBancoTeste } from './banco-teste';
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
@@ -67,10 +68,7 @@ testar('API de condicionantes', () => {
     .orderBy(orm.desc(schema.atividades.em), orm.desc(schema.atividades.id)).limit(1))[0];
 
   beforeAll(async () => {
-    if (!process.env.TEST_DATABASE_URL || process.env.TEST_DATABASE_URL === process.env.DATABASE_URL) {
-      throw new Error('TEST_DATABASE_URL deve apontar para banco isolado de DATABASE_URL.');
-    }
-    process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+    process.env.DATABASE_URL = await validarBancoTeste();
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');

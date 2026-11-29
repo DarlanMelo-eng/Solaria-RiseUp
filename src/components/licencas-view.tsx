@@ -1,12 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { AlertCircle, CalendarClock, ClipboardCheck, Download, FileCheck2, Files, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { ErroCarga, Badge, BadgeLicenca, Button, Card, Confirmar, IconButton, inputCls, filtroCls, Skeleton, Vazio } from './ui';
+import { ClipboardCheck, Download, FileText, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ErroCarga, Badge, BadgeLicenca, Button, Card, Confirmar, FiltroSegmentado, IconButton, cx, inputCls, filtroCls, Skeleton, Vazio } from './ui';
 import { LicencaModal } from './formularios';
-import { ResumoIndicador } from './resumo-indicador';
 import { Paginacao } from './paginacao';
 import { useDados, useExcluirLicenca, useSessao } from '@/hooks/useApi';
+import { meioDia } from '@/hooks/useAlertas';
+import { useHoje } from '@/hooks/useHoje';
 import { pode } from '@/lib/permissoes';
 import { baixarCsv } from '@/utils/csv';
 import { calcularStatusLicenca, descreverPrazo, diasAte, formatarData } from '@/utils/datas';
@@ -15,6 +16,15 @@ import { situacaoCondicionante } from '@/utils/periodicidade';
 import { contar } from '@/utils/texto';
 
 type Filtro = StatusLicenca | 'todas';
+
+/** O que fazer com a licença agora, em linguagem direta. */
+function proximaAcao(situacao: StatusLicenca, condicionantesVencidas: number, usinaAtiva: boolean): { texto: string; tom: 'critico' | 'atencao' | 'neutro' } {
+  if (!usinaAtiva) return { texto: 'Usina inativa: somente consulta', tom: 'neutro' };
+  if (situacao === 'expirada') return { texto: 'Renovar a licença', tom: 'critico' };
+  if (condicionantesVencidas > 0) return { texto: `Cumprir ${contar(condicionantesVencidas, 'condicionante vencida', 'condicionantes vencidas')}`, tom: 'critico' };
+  if (situacao === 'proximo_vencimento') return { texto: 'Preparar a renovação', tom: 'atencao' };
+  return { texto: 'Nenhuma ação agora', tom: 'neutro' };
+}
 
 /** Lista de licenças. Com `usinaId`, mostra só aquela usina (aba da usina); sem, mostra todas (/licencas). */
 export function LicencasView({ usinaId, statusInicial = 'todas' }: { usinaId?: string; statusInicial?: Filtro }) {
@@ -29,13 +39,15 @@ export function LicencasView({ usinaId, statusInicial = 'todas' }: { usinaId?: s
   const [modal, setModal] = useState<{ item?: Licenca } | null>(null);
   const [apagar, setApagar] = useState<Licenca | null>(null);
 
+  // Data de hoje que muda à meia-noite: situações e prazos se recalculam sem recarregar (Lote 17/18).
+  const hoje = useHoje();
+  const agora = useMemo(() => meioDia(hoje), [hoje]);
   const usinasPorId = useMemo(() => new Map(usinas.map((u) => [u.id, u])), [usinas]);
   const ativas = useMemo(() => usinas.filter((u) => u.status === 'ativa'), [usinas]);
   const usinaAtual = usinaId ? usinasPorId.get(usinaId) : undefined;
   // Atalho para as condicionantes de cada licença: quantas estão em acompanhamento e quantas vencidas.
   const condicionantesPorLicenca = useMemo(() => {
     const mapa = new Map<string, { abertas: number; vencidas: number }>();
-    const agora = new Date();
     for (const c of condicionantes) {
       const s = situacaoCondicionante(c, agora);
       if (s === 'cumprida' || s === 'encerrada') continue;
@@ -45,54 +57,49 @@ export function LicencasView({ usinaId, statusInicial = 'todas' }: { usinaId?: s
       mapa.set(c.licencaId, atual);
     }
     return mapa;
-  }, [condicionantes]);
+  }, [condicionantes, agora]);
   const podeCriar = pode(sessao?.papel, 'escrever') && (usinaId ? usinaAtual?.status === 'ativa' : ativas.length > 0);
 
   const linhas = useMemo(() => {
     const q = busca.trim().toLowerCase();
     return licencas
       .filter((l) => (usinaId ?? (filtroUsina || l.usinaId)) === l.usinaId)
-      .filter((l) => status === 'todas' || calcularStatusLicenca(l.dataValidade) === status)
+      // Situações de pendência contam só usinas ativas, como os alertas; "Todas" mostra também as inativas.
+      .filter((l) => status === 'todas' || (calcularStatusLicenca(l.dataValidade, agora) === status && usinasPorId.get(l.usinaId)?.status === 'ativa'))
       .filter((l) => !q || [l.tipo, l.numero, l.emissor, usinasPorId.get(l.usinaId)?.nome ?? ''].some((c) => c.toLowerCase().includes(q)))
-      .sort((a, b) => (diasAte(a.dataValidade) ?? -9999) - (diasAte(b.dataValidade) ?? -9999));
-  }, [licencas, busca, status, filtroUsina, usinaId, usinasPorId]);
+      .sort((a, b) => (diasAte(a.dataValidade, agora) ?? -9999) - (diasAte(b.dataValidade, agora) ?? -9999));
+  }, [licencas, busca, status, filtroUsina, usinaId, usinasPorId, agora]);
   const paginaAtual = Math.min(pagina, Math.max(1, Math.ceil(linhas.length / porPagina)));
   const visiveis = linhas.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
 
   if (erro) return <ErroCarga onTentar={recarregar} />;
 
-  const totalExpiradas = licencas.filter((l) => calcularStatusLicenca(l.dataValidade) === 'expirada').length;
-  const totalProximas = licencas.filter((l) => calcularStatusLicenca(l.dataValidade) === 'proximo_vencimento').length;
-  const totalValidas = licencas.filter((l) => calcularStatusLicenca(l.dataValidade) === 'valida').length;
+  // Contagens no mesmo escopo da lista (a aba da usina conta só aquela usina).
+  const doEscopo = licencas.filter((l) => !usinaId || l.usinaId === usinaId);
+  const contagemEscopo = doEscopo.length;
+  const dasAtivas = doEscopo.filter((l) => usinasPorId.get(l.usinaId)?.status === 'ativa');
+  const totalExpiradas = dasAtivas.filter((l) => calcularStatusLicenca(l.dataValidade, agora) === 'expirada').length;
+  const totalProximas = dasAtivas.filter((l) => calcularStatusLicenca(l.dataValidade, agora) === 'proximo_vencimento').length;
+  const totalValidas = dasAtivas.filter((l) => calcularStatusLicenca(l.dataValidade, agora) === 'valida').length;
 
   const exportar = () =>
     baixarCsv('licencas.csv', ['Usina', 'Tipo', 'Emissor', 'Número', 'Validade', 'Situação'],
-      linhas.map((l) => [usinasPorId.get(l.usinaId)?.nome ?? '', l.tipo, l.emissor, l.numero, formatarData(l.dataValidade), calcularStatusLicenca(l.dataValidade)]));
+      linhas.map((l) => [usinasPorId.get(l.usinaId)?.nome ?? '', l.tipo, l.emissor, l.numero, formatarData(l.dataValidade), calcularStatusLicenca(l.dataValidade, agora)]));
 
   return (
     <>
-      {!usinaId && <>
-        <section aria-label="Indicadores de licenças" className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <ResumoIndicador titulo="Licenças" valor={carregando ? '—' : licencas.length} detalhe="Total acompanhado" icone={<Files className="size-5" />} />
-          <ResumoIndicador titulo="Válidas" valor={carregando ? '—' : totalValidas} detalhe="Prazo regular" icone={<FileCheck2 className="size-5" />} />
-          <ResumoIndicador titulo="Vencem em breve" valor={carregando ? '—' : totalProximas} detalhe="Até 15 dias para vencer" icone={<CalendarClock className="size-5" />} />
-          <ResumoIndicador titulo="Expiradas" valor={carregando ? '—' : totalExpiradas} detalhe="Requerem atenção" icone={<AlertCircle className="size-5" />} />
-        </section>
-        <div className="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
-          <strong>Como acompanhar:</strong> a lista começa pelas licenças mais urgentes. Use o filtro de situação para localizar vencidas ou próximas do vencimento; exporte o resultado em CSV.
-        </div>
-      </>}
+      <FiltroSegmentado<Filtro> rotulo="Situação das licenças" className="mb-3" valor={status} aoMudar={(v) => { setStatus(v); setPagina(1); }}
+        opcoes={[
+          { valor: 'todas', rotulo: 'Todas', total: carregando ? undefined : contagemEscopo },
+          { valor: 'expirada', rotulo: 'Expiradas', total: carregando ? undefined : totalExpiradas, tom: 'critico', dica: 'Validade já passou (usinas ativas)' },
+          { valor: 'proximo_vencimento', rotulo: 'Vencem em breve', total: carregando ? undefined : totalProximas, tom: 'atencao', dica: 'Até 15 dias para vencer (usinas ativas)' },
+          { valor: 'valida', rotulo: 'Válidas', total: carregando ? undefined : totalValidas, tom: 'ok', dica: 'Prazo regular (usinas ativas)' },
+        ]} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative min-w-52 flex-1">
           <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" aria-hidden />
           <input aria-label="Buscar licenças" placeholder="Buscar por tipo, número, emissor…" value={busca} onChange={(e) => { setBusca(e.target.value); setPagina(1); }} className={`${inputCls} pl-9`} />
         </div>
-        <select aria-label="Filtrar por situação" value={status} onChange={(e) => { setStatus(e.target.value as Filtro); setPagina(1); }} className={`${filtroCls}`}>
-          <option value="todas">Todas as situações</option>
-          <option value="expirada">Expiradas</option>
-          <option value="proximo_vencimento">Vencem em breve</option>
-          <option value="valida">Válidas</option>
-        </select>
         {!usinaId && (
           <select aria-label="Filtrar por usina" value={filtroUsina} onChange={(e) => { setFiltroUsina(e.target.value); setPagina(1); }} className={`${filtroCls}`}>
             <option value="">Todas as usinas</option>
@@ -103,7 +110,8 @@ export function LicencasView({ usinaId, statusInicial = 'todas' }: { usinaId?: s
         {podeCriar && <Button variante="primario" onClick={() => setModal({})}><Plus className="size-4" aria-hidden />Nova licença</Button>}
       </div>
 
-      <p className="mb-3 text-xs text-slate-500" aria-live="polite">{carregando ? 'Carregando licenças…' : `${contar(linhas.length, 'licença exibida', 'licenças exibidas')}`}</p>
+      <p className="mb-3 text-xs text-slate-500" aria-live="polite">{carregando ? 'Carregando licenças…' : `${contar(linhas.length, 'licença exibida', 'licenças exibidas')}`}
+        {!carregando && status !== 'todas' && ' · só de usinas ativas, como nos alertas (escolha "Todas" para ver as inativas)'}</p>
       <Card className="relative overflow-x-auto">
         {carregando ? (
           <div className="space-y-3 p-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10" />)}</div>
@@ -117,35 +125,40 @@ export function LicencasView({ usinaId, statusInicial = 'todas' }: { usinaId?: s
                 {!usinaId && <th className="px-4 py-3">Usina</th>}
                 <th className="px-4 py-3">Emissor</th>
                 <th className="px-4 py-3">Validade</th>
-                <th className="px-4 py-3">Situação</th>
+                <th className="px-4 py-3">Situação e próxima ação</th>
                 <th className="px-4 py-3">Condicionantes</th>
-                <th className="w-24 px-4 py-3"><span className="sr-only">Ações</span></th>
+                <th className="w-32 px-4 py-3"><span className="sr-only">Ações</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {visiveis.map((l) => {
                 const usina = usinasPorId.get(l.usinaId);
                 const editavel = usina?.status === 'ativa';
+                const situacao = calcularStatusLicenca(l.dataValidade, agora);
+                const acao = proximaAcao(situacao, condicionantesPorLicenca.get(l.id)?.vencidas ?? 0, editavel);
                 return (
-                  <tr key={l.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3">
+                  <tr key={l.id} className={cx('transition-colors hover:bg-slate-50', !editavel && 'text-slate-500')}>
+                    <td className={cx('px-4 py-3', editavel && situacao === 'expirada' && 'shadow-[inset_4px_0_0_#ef4444]', editavel && situacao === 'proximo_vencimento' && 'shadow-[inset_4px_0_0_#fbbf24]')}>
                       <p className="font-medium text-slate-900">{l.tipo}</p>
                       <p className="text-xs text-slate-500">{l.numero}{l.observacao && ` · ${l.observacao}`}</p>
                     </td>
                     {!usinaId && (
                       <td className="px-4 py-3">
-                        <Link href={`/usinas/${l.usinaId}?aba=licencas`} className="font-medium text-amber-700 hover:underline">{usina?.nome}</Link>
+                        <Link prefetch={false} href={`/usinas/${l.usinaId}?aba=licencas`} className="font-medium text-amber-700 hover:underline">{usina?.nome}</Link>
                         {!editavel && <Badge cor="cinza">Inativa</Badge>}
                       </td>
                     )}
                     <td className="px-4 py-3 text-slate-600">{l.emissor}</td>
                     <td className="px-4 py-3">
                       <p>{formatarData(l.dataValidade)}</p>
-                      <p className="text-xs text-slate-500">{descreverPrazo(l.dataValidade)}</p>
+                      <p className="text-xs text-slate-500">{descreverPrazo(l.dataValidade, agora)}</p>
                     </td>
-                    <td className="px-4 py-3"><BadgeLicenca status={calcularStatusLicenca(l.dataValidade)} /></td>
                     <td className="px-4 py-3">
-                      <Link href={`/condicionantes?licenca=${l.id}`} className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 hover:underline"
+                      <BadgeLicenca status={situacao} />
+                      <p className={cx('mt-1 text-xs', acao.tom === 'critico' ? 'font-medium text-red-700' : acao.tom === 'atencao' ? 'text-amber-800' : 'text-slate-500')}>{acao.texto}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <Link prefetch={false} href={`/condicionantes?licenca=${l.id}`} className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 hover:underline"
                         aria-label={`Condicionantes de ${l.numero}`}>
                         <ClipboardCheck className="size-4" aria-hidden />
                         {contar(condicionantesPorLicenca.get(l.id)?.abertas ?? 0, 'em acompanhamento', 'em acompanhamento')}
@@ -154,7 +167,9 @@ export function LicencasView({ usinaId, statusInicial = 'todas' }: { usinaId?: s
                         <span className="mt-1 block"><Badge cor="vermelho">{contar(condicionantesPorLicenca.get(l.id)!.vencidas, 'vencida', 'vencidas')}</Badge></span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <Link prefetch={false} href={`/documentos?licenca=${l.id}`} aria-label={`Documentos de ${l.numero}`} title={`Documentos de ${l.numero}`}
+                        className="inline-block rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"><FileText className="size-4" aria-hidden /></Link>
                       {editavel && pode(sessao?.papel, 'escrever') && <IconButton rotulo={`Editar ${l.numero}`} onClick={() => setModal({ item: l })}><Pencil className="size-4" /></IconButton>}
                       {editavel && pode(sessao?.papel, 'excluir') && <IconButton rotulo={`Excluir ${l.numero}`} onClick={() => setApagar(l)}><Trash2 className="size-4" /></IconButton>}
                     </td>

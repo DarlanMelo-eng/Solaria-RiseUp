@@ -1,6 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import { banco, pool } from '@/lib/db';
-import { condicionantes, licencas, manutencoes, preferenciasUsuario, usinas, usuarios } from '@/lib/db/schema';
+import { condicionantes, fotosPerfil, licencas, manutencoes, preferenciasUsuario, usinas, usuarios } from '@/lib/db/schema';
+import { urlFoto } from '@/lib/foto-perfil';
 import { codigoPostgres } from '@/lib/db/erros';
 import { formatarCondicionante, formatarLicenca, formatarManutencao, formatarUsina } from '@/lib/db/formatar';
 import { PERFIL_PADRAO, type CorAvatar, type MenuModo, type Perfil, type Tema } from '@/schemas/perfil';
@@ -52,15 +53,37 @@ export async function buscarDados(): Promise<DadosOperacionais> {
   };
 }
 
-export async function buscarPerfil(usuarioId: string): Promise<Perfil | null> {
-  const [linha] = await banco.select({
+/**
+ * Versão (SHA-256) da foto de perfil, sem os bytes. Mesma COMPATIBILIDADE TEMPORÁRIA de
+ * `listarCondicionantes`: num banco sem a migração 0004 (Lote 18) o perfil continua funcionando,
+ * com o avatar de iniciais; só a falta confirmada da tabela `fotos_perfil` é tolerada.
+ */
+let avisouFaltaFotos = false;
+async function buscarVersaoFoto(usuarioId: string): Promise<string | null> {
+  try {
+    const [foto] = await banco.select({ sha256: fotosPerfil.sha256 }).from(fotosPerfil).where(eq(fotosPerfil.usuarioId, usuarioId)).limit(1);
+    return foto?.sha256 ?? null;
+  } catch (e) {
+    if (codigoPostgres(e) !== '42P01') throw e;
+    const { rows } = await pool.query<{ falta: boolean }>("SELECT to_regclass('fotos_perfil') IS NULL AS falta");
+    if (!rows[0]?.falta) throw e;
+    if (!avisouFaltaFotos) {
+      avisouFaltaFotos = true;
+      console.warn('[solaria] A tabela "fotos_perfil" não existe neste banco (migração 0004 pendente): o perfil usa o avatar com iniciais.');
+    }
+    return null;
+  }
+}
+
+export async function buscarPerfil(usuarioId: string, fotoConfirmada?: { sha256: string | null }): Promise<Perfil | null> {
+  const [[linha], fotoSha256] = await Promise.all([banco.select({
     email: usuarios.email, nome: usuarios.nome, papel: usuarios.papel,
     tema: preferenciasUsuario.tema, menuModo: preferenciasUsuario.menuModo,
     menuFixado: preferenciasUsuario.menuFixado, avatarCor: preferenciasUsuario.avatarCor,
   }).from(usuarios)
     .leftJoin(preferenciasUsuario, eq(preferenciasUsuario.usuarioId, usuarios.id))
     .where(eq(usuarios.id, usuarioId))
-    .limit(1);
+    .limit(1), fotoConfirmada ? Promise.resolve(fotoConfirmada.sha256) : buscarVersaoFoto(usuarioId)]);
   if (!linha) return null;
   return {
     email: linha.email,
@@ -70,5 +93,6 @@ export async function buscarPerfil(usuarioId: string): Promise<Perfil | null> {
     menuModo: (linha.menuModo ?? PERFIL_PADRAO.menuModo) as MenuModo,
     menuFixado: linha.menuFixado ?? PERFIL_PADRAO.menuFixado,
     avatarCor: (linha.avatarCor ?? PERFIL_PADRAO.avatarCor) as CorAvatar,
+    foto: fotoSha256 ? urlFoto(fotoSha256) : null,
   };
 }

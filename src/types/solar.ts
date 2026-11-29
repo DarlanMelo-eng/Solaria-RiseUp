@@ -75,6 +75,27 @@ export interface CumprimentoCondicionante {
   motivoCancelamento?: string;
 }
 
+export type TipoDocumento = 'licenca' | 'laudo' | 'relatorio' | 'comprovante' | 'outro';
+
+/** Metadados de um documento. Os bytes nunca vêm junto: só pelo download. */
+export interface Documento {
+  id: string;
+  usinaId: string;
+  licencaId?: string;
+  condicionanteId?: string;
+  titulo: string;
+  tipo: TipoDocumento;
+  nomeArquivo: string;
+  mime: 'application/pdf' | 'image/png' | 'image/jpeg';
+  tamanhoBytes: number;
+  sha256: string;
+  validade?: string; // AAAA-MM-DD
+  enviadoPor: string;
+  enviadoPorNome: string;
+  criadoEm: string; // ISO
+  atualizadoEm: string; // ISO
+}
+
 export interface Atividade {
   id: string;
   em: string; // ISO

@@ -20,6 +20,11 @@ export async function enviarEmail({ para, assunto, texto, linkDesenvolvimento }:
     host, port: porta, secure: process.env.SMTP_SECURE === 'true',
     ...(usuario && senha ? { auth: { user: usuario, pass: senha } } : {}),
     requireTLS: process.env.SMTP_SECURE !== 'true',
+    // Sem estes limites, um servidor SMTP fora do ar ou travado prende a requisição por até 10 min
+    // (padrões do nodemailer). Assim, a falha chega em segundos e a tela mostra o aviso de e-mail indisponível.
+    connectionTimeout: 8_000,
+    greetingTimeout: 8_000,
+    socketTimeout: 15_000,
   });
   await transport.sendMail({ from: remetente, to: para, subject: assunto, text: texto });
 }

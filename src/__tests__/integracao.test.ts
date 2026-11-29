@@ -1,3 +1,4 @@
+import { validarBancoTeste } from './banco-teste';
 import { randomBytes } from 'node:crypto';
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
@@ -34,10 +35,7 @@ testar('PostgreSQL: autenticação, tokens, permissões e rate limit', () => {
   // então ele não pode ser compartilhado com os testes de permissão.
   let recuperacao: { id: string; cookie: string } | undefined;
   beforeAll(async () => {
-    if (!process.env.TEST_DATABASE_URL || process.env.TEST_DATABASE_URL === process.env.DATABASE_URL) {
-      throw new Error('TEST_DATABASE_URL deve apontar para banco isolado de DATABASE_URL.');
-    }
-    process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+    process.env.DATABASE_URL = await validarBancoTeste();
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = 'http://localhost:3000';
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');

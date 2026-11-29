@@ -39,7 +39,7 @@ A branch `main` é sempre a versão que funciona. Ninguém faz commit direto nel
 # 1. edite src/lib/db/schema.ts
 npm run db:generate      # cria src/lib/db/migrations/000X_nome.sql
 # 2. LEIA o SQL gerado. Se tiver DROP, pare e converse com o time
-npm run db:migrate       # aplica no seu banco local
+$env:CONFIRMO_BACKUP="solaria"; try { npm run db:migrate } finally { Remove-Item Env:CONFIRMO_BACKUP }
 npm test
 ```
 

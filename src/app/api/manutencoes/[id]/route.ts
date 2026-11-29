@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
-import { manutencaoSchema } from '@/schemas/solar';
+import { comAlteracao, manutencaoSchema } from '@/schemas/solar';
 import { banco } from '@/lib/db';
 import { manutencoes, usinas } from '@/lib/db/schema';
 import { registrar } from '@/lib/db/atividades';
@@ -8,7 +8,8 @@ import { formatarManutencao } from '@/lib/db/formatar';
 import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/lib/http';
 import { hojeServidor } from '@/lib/fuso';
 export const runtime = 'nodejs';
-const parcial = manutencaoSchema.omit({ usinaId: true }).partial();
+// PATCH {}: antes gravava "Editou" no histórico sem mudar nada; agora 422.
+const parcial = comAlteracao(manutencaoSchema.omit({ usinaId: true }).partial());
 const ROTULO = { pendente: 'Pendente', em_andamento: 'Em andamento', concluida: 'Concluída' } as const;
 
 export async function PATCH(req: NextRequest, { params }: Contexto) {

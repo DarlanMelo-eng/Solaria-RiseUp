@@ -1,14 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
-import { licencaSchema } from '@/schemas/solar';
+import { comAlteracao, licencaSchema } from '@/schemas/solar';
 import { banco } from '@/lib/db';
 import { licencas, usinas } from '@/lib/db/schema';
 import { registrar } from '@/lib/db/atividades';
-import { bloqueadoPorRelacionamento, codigoPostgres } from '@/lib/db/erros';
+import { bloqueadoPorRelacionamento, restricaoPostgres, codigoPostgres } from '@/lib/db/erros';
 import { formatarLicenca } from '@/lib/db/formatar';
 import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/lib/http';
 export const runtime = 'nodejs';
-const parcial = licencaSchema.omit({ usinaId: true }).partial();
+// PATCH {}: antes respondia 500 (`set({})` sem colunas); agora 422 sem alterar nem registrar nada.
+const parcial = comAlteracao(licencaSchema.omit({ usinaId: true }).partial());
 
 export async function PATCH(req: NextRequest, { params }: Contexto) {
   const sessao = await exigir(req, 'escrever');
@@ -49,7 +50,10 @@ export async function DELETE(req: NextRequest, { params }: Contexto) {
     });
   } catch (e) {
     // Condicionantes ligadas à licença (FK RESTRICT): 23503 até o PostgreSQL 17, 23001 a partir do 18.
-    if (bloqueadoPorRelacionamento(e)) return erro('Exclua antes as condicionantes desta licença', 409);
+    if (bloqueadoPorRelacionamento(e)) {
+      if (restricaoPostgres(e) === 'documentos_licenca_id_fkey') return erro('Exclua antes os documentos desta licença', 409);
+      return erro('Exclua antes as condicionantes desta licença', 409);
+    }
     throw e;
   }
 }

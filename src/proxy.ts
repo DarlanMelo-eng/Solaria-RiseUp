@@ -1,12 +1,24 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { COOKIE_SESSAO, lerSessao } from '@/lib/sessao';
 
+import { hostAutorizado } from '@/lib/origem';
+
 const PUBLICAS = new Set(['/', '/login', '/esqueci-senha', '/redefinir-senha',
   '/api/auth/login', '/api/auth/esqueci-senha', '/api/auth/redefinir-senha']);
+// Download de documento (Lote 14) e foto de perfil (Lote 18): o arquivo enviado por usuário nunca
+// roda como página do Solaria. O cabeçalho do proxy prevalece sobre o da rota, por isso a política
+// do arquivo é definida aqui.
+const ARQUIVO_ENVIADO = /^\/api\/(documentos\/[^/]+\/arquivo|perfil\/foto|usuarios\/[^/]+\/foto)\/?$/;
+const CSP_ARQUIVO = "sandbox; default-src 'none'";
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const ehApi = pathname.startsWith('/api/');
+  if (!hostAutorizado(req.headers.get('host'), req.url)) {
+    const headers = { 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'" };
+    return ehApi ? NextResponse.json({ erro: 'Host não autorizado' }, { status: 403, headers })
+      : new NextResponse('Host não autorizado. Acesse o endereço configurado em APP_URL.', { status: 403, headers });
+  }
   // Nonce por resposta: Next.js o encontra na requisição para scripts de hidratação.
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   const nonce = btoa(String.fromCharCode(...bytes));
@@ -21,7 +33,7 @@ export async function proxy(req: NextRequest) {
   requestHeaders.set('Content-Security-Policy', csp);
   const continuar = () => {
     const resposta = NextResponse.next({ request: { headers: requestHeaders } });
-    resposta.headers.set('Content-Security-Policy', csp);
+    resposta.headers.set('Content-Security-Policy', ARQUIVO_ENVIADO.test(pathname) ? CSP_ARQUIVO : csp);
     return resposta;
   };
   if (PUBLICAS.has(pathname) && pathname !== '/login') return continuar();

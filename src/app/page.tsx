@@ -1,277 +1,338 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ArrowRight, Check, FileText, Image as IconeImagem } from 'lucide-react';
 import { Marca } from '@/components/marca';
-import {
-  Activity,
-  ArrowRight,
-  BellRing,
-  CalendarClock,
-  ChevronRight,
-  CircleCheck,
-  FileCheck2,
-  Layers3,
-  LockKeyhole,
-  ShieldCheck,
-  SunMedium,
-  Wrench,
-  Zap,
-} from 'lucide-react';
+import { CampoSolar, SolEmCamadas } from '@/components/sol';
+import { RevelarAoRolar } from '@/components/revelar';
 
 export const metadata: Metadata = {
-  title: 'Gestão solar com clareza',
-  description:
-    'Conheça o Solaria Management: organize usinas solares, licenças, manutenções e alertas em um único lugar.',
+  title: 'Gestão de usinas solares',
+  description: 'Gerencie usinas solares, licenças, manutenções e obrigações ambientais em uma única plataforma.',
 };
 
-const recursos = [
-  {
-    titulo: 'Usinas sob controle',
-    descricao: 'Centralize as informações de cada usina e acompanhe sua situação sem depender de planilhas espalhadas.',
-    Icone: Zap,
-    classe: 'landing-icone-ciano',
-  },
-  {
-    titulo: 'Licenças organizadas',
-    descricao: 'Acompanhe documentos e datas de validade para identificar o que precisa de atenção.',
-    Icone: FileCheck2,
-    classe: 'landing-icone-ambar',
-  },
-  {
-    titulo: 'Manutenções em dia',
-    descricao: 'Organize tarefas por prazo, prioridade, responsável e andamento.',
-    Icone: Wrench,
-    classe: 'landing-icone-verde',
-  },
-  {
-    titulo: 'Alertas relevantes',
-    descricao: 'Tenha uma visão das pendências de licenças e manutenções antes de abrir cada cadastro.',
-    Icone: BellRing,
-    classe: 'landing-icone-ambar',
-  },
-  {
-    titulo: 'Visão operacional',
-    descricao: 'Consulte indicadores, capacidade cadastrada e um histórico recente das atividades.',
-    Icone: Activity,
-    classe: 'landing-icone-ciano',
-  },
-  {
-    titulo: 'Acesso por função',
-    descricao: 'Controle o que administradores, gestores e usuários de consulta podem fazer.',
-    Icone: ShieldCheck,
-    classe: 'landing-icone-verde',
-  },
-];
+/*
+ * Página pública (redesenhada no Lote 18). Tudo o que aparece é do produto real; as miniaturas dos
+ * módulos usam dados de exemplo e dizem isso. Sem clientes, depoimentos, certificações ou números
+ * inventados. Sem imagens externas: o sol e o campo solar são CSS e SVG.
+ */
 
 function MarcaInicio() {
   return (
-    <Link href="/" className="rounded-lg" aria-label="Solaria Management — página inicial">
+    <Link href="/" className="rounded-lg" aria-label="Solaria Management, página inicial">
       <Marca tom="claro" />
     </Link>
   );
 }
 
-function PreviaPlataforma() {
+/* ---------- Miniaturas dos módulos (ilustrativas, desenhadas com HTML) ---------- */
+
+function MiniUsinas() {
+  const usinas = [
+    { nome: 'Usina Vale do Sol', local: 'Petrolina, PE', mwp: 30, ativa: true },
+    { nome: 'Usina Serra Clara', local: 'Juazeiro, BA', mwp: 12.5, ativa: true },
+    { nome: 'Usina Lagoa Nova', local: 'Lapa, BA', mwp: 2.4, ativa: false },
+  ];
   return (
-    <div className="landing-previa relative mx-auto w-full max-w-[580px]" aria-label="Prévia ilustrativa da plataforma Solaria">
-      <div className="landing-amanhecer" aria-hidden="true">
-        <span className="landing-amanhecer-halo" />
-        <span className="landing-amanhecer-sol" />
-        <span className="landing-amanhecer-horizonte" />
-      </div>
-      <div className="landing-painel relative z-10 overflow-hidden rounded-[24px] border border-white/15 shadow-[0_34px_90px_rgba(0,0,0,0.38)]">
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-[#f9b74e] text-[#03222a]"><SunMedium className="size-5" /></span>
-            <div>
-              <p className="text-xs font-bold text-white">Painel de operação</p>
-              <p className="text-[10px] text-[#8dabb0]">Prévia ilustrativa</p>
+    <div className="mini mini-claro">
+      <ul className="divide-y divide-[#e3ecea]">
+        {usinas.map((u) => (
+          <li key={u.nome} className={`flex items-center gap-4 py-3.5 ${u.ativa ? '' : 'opacity-60'}`}>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold text-[#10343a]">{u.nome}</p>
+              <p className="text-xs text-[#5f7a80]">{u.local}</p>
             </div>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#4ec7af]/25 bg-[#4ec7af]/10 px-2.5 py-1 text-[10px] font-semibold text-[#9aead4]">
-            <span className="size-1.5 rounded-full bg-[#5cd4af]" />
-            Visão geral
-          </span>
-        </div>
-        <div className="grid grid-cols-3 gap-2 p-3 sm:gap-3 sm:p-5">
-          {[
-            { titulo: 'Usinas', numero: '04', Icone: Zap },
-            { titulo: 'Licenças', numero: '07', Icone: FileCheck2 },
-            { titulo: 'Tarefas', numero: '03', Icone: CalendarClock },
-          ].map(({ titulo, numero, Icone }) => (
-            <div key={titulo} className="rounded-xl border border-white/10 bg-[#123842]/80 p-2.5 sm:p-4">
-              <div className="flex items-center justify-between gap-1 text-[#94b5b8]">
-                <span className="text-[10px] sm:text-xs">{titulo}</span>
-                <Icone className="size-3.5 text-[#6dcad3]" aria-hidden="true" />
-              </div>
-              <p className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">{numero}</p>
+            <div className="hidden w-32 sm:block" aria-hidden>
+              <div className="h-1.5 rounded-full bg-[#e6efed]"><div className="mini-barra h-1.5 rounded-full bg-[#f2a12e]" style={{ width: `${(u.mwp / 30) * 100}%` }} /></div>
             </div>
-          ))}
-          <div className="col-span-3 rounded-xl border border-white/10 bg-[#123842]/80 p-4">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-white">Organização por situação</p>
-              <span className="text-[10px] text-[#86b4b8]">Exemplo</span>
-            </div>
-            <div className="flex h-2.5 overflow-hidden rounded-full bg-white/10">
-              <div className="w-[62%] rounded-l-full bg-[#54ccac]" />
-              <div className="w-[25%] bg-[#f4b54b]" />
-              <div className="w-[13%] rounded-r-full bg-[#df7865]" />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-[#b1c9cb]">
-              <span><i className="mr-1.5 inline-block size-1.5 rounded-full bg-[#54ccac]" />Em dia</span>
-              <span><i className="mr-1.5 inline-block size-1.5 rounded-full bg-[#f4b54b]" />Atenção</span>
-              <span><i className="mr-1.5 inline-block size-1.5 rounded-full bg-[#df7865]" />Pendente</span>
-            </div>
-          </div>
-          <div className="col-span-3 space-y-2 rounded-xl border border-white/10 bg-[#123842]/80 p-3 sm:p-4">
-            <p className="pb-1 text-xs font-semibold text-white">Próximas ações</p>
-            <div className="flex items-center gap-2.5 rounded-lg bg-white/[0.045] p-2.5">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f4b54b]/15 text-[#f4b54b]"><CalendarClock className="size-4" /></span>
-              <span className="min-w-0 flex-1 text-[11px] text-[#e1eceb]">Revisar prazos de manutenção</span>
-              <ChevronRight className="size-3.5 text-[#7ba0a5]" />
-            </div>
-            <div className="flex items-center gap-2.5 rounded-lg bg-white/[0.045] p-2.5">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#54ccac]/15 text-[#54ccac]"><FileCheck2 className="size-4" /></span>
-              <span className="min-w-0 flex-1 text-[11px] text-[#e1eceb]">Conferir validade de licenças</span>
-              <ChevronRight className="size-3.5 text-[#7ba0a5]" />
-            </div>
-          </div>
-        </div>
-      </div>
-      <p className="mt-3 text-center text-xs text-[#7fa7ac]">Os dados exibidos são apenas ilustrativos.</p>
+            <span className="w-20 whitespace-nowrap text-right text-sm font-semibold tabular-nums text-[#10343a]">{u.mwp.toLocaleString('pt-BR')} MWp</span>
+            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${u.ativa ? 'bg-[#e1f5eb] text-[#1f7a5e]' : 'bg-[#eceff0] text-[#5b6b70]'}`}>{u.ativa ? 'Ativa' : 'Inativa'}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
+function MiniLicencas() {
+  const marcos = [
+    { pos: 12, rotulo: 'LO 0142', estado: 'vencida', texto: 'Venceu há 9 dias' },
+    { pos: 38, rotulo: 'LI 0087', estado: 'atencao', texto: 'Vence em 23 dias' },
+    { pos: 82, rotulo: 'LO 0311', estado: 'ok', texto: 'Válida até 2028' },
+  ] as const;
+  const cor = { vencida: 'bg-[#d9534f]', atencao: 'bg-[#f2a12e]', ok: 'bg-[#2f9e7a]' };
+  return (
+    <div className="mini mini-claro">
+      {/* Celular: lista. Telas maiores: linha do tempo. */}
+      <ul className="space-y-2.5 sm:hidden">
+        {marcos.map((m) => (
+          <li key={m.rotulo} className="flex items-center gap-3 text-sm">
+            <span className={`size-2.5 shrink-0 rounded-full ${cor[m.estado]}`} />
+            <span className="font-semibold text-[#10343a]">{m.rotulo}</span>
+            <span className="ml-auto text-xs text-[#5f7a80]">{m.texto}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="relative mt-2 hidden h-28 sm:block">
+        <div className="absolute inset-x-0 top-12 h-px bg-[#cfe0dd]" />
+        <div className="absolute top-9 h-7 w-px bg-[#10343a]" style={{ left: '22%' }} aria-hidden />
+        <span className="absolute top-2 -translate-x-1/2 text-[11px] font-semibold text-[#10343a]" style={{ left: '22%' }}>Hoje</span>
+        {marcos.map((m) => (
+          <div key={m.rotulo} className="mini-marco absolute top-[42px] -translate-x-1/2 text-center" style={{ left: `${m.pos}%` }}>
+            <span className={`mx-auto block size-3.5 rounded-full ring-4 ring-white ${cor[m.estado]}`} />
+            <span className="mt-2 block whitespace-nowrap text-xs font-semibold text-[#10343a]">{m.rotulo}</span>
+            <span className="block whitespace-nowrap text-[11px] text-[#5f7a80]">{m.texto}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 rounded-lg bg-[#fff4de] px-3 py-2 text-xs text-[#7a4b05]">Próxima ação: renovar a LO 0142 e anexar o protocolo.</p>
+    </div>
+  );
+}
+
+function MiniManutencoes() {
+  const colunas = [
+    { titulo: 'Pendente', itens: [{ t: 'Limpeza dos módulos', p: 'alta' }, { t: 'Termografia anual', p: 'media' }] },
+    { titulo: 'Em andamento', itens: [{ t: 'Troca de string box', p: 'alta' }] },
+    { titulo: 'Concluída', itens: [{ t: 'Laudo de aterramento', p: 'baixa' }] },
+  ];
+  const prioridade: Record<string, string> = { alta: 'bg-[#fde3e1] text-[#a3302b]', media: 'bg-[#fff1d6] text-[#8a5a06]', baixa: 'bg-[#eceff0] text-[#56666b]' };
+  const nome: Record<string, string> = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
+  return (
+    <div className="mini mini-claro grid gap-2.5 sm:grid-cols-3">
+      {colunas.map((c, i) => (
+        <div key={c.titulo} className="rounded-xl bg-[#f3f7f6] p-2.5">
+          <p className="mb-2 text-xs font-semibold text-[#3d5a60]">{c.titulo}</p>
+          <div className="space-y-2">
+            {c.itens.map((item) => (
+              <div key={item.t} className="mini-cartao rounded-lg border border-[#e1ebe9] bg-white p-2.5" style={{ '--atraso': `${i * 90}ms` } as React.CSSProperties}>
+                <p className={`text-xs font-medium leading-snug text-[#10343a] ${i === 2 ? 'line-through decoration-[#9ab4b0]' : ''}`}>{item.t}</p>
+                <span className={`mt-1.5 inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold ${prioridade[item.p]}`}>{nome[item.p]}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MiniCondicionantes() {
+  const ciclos = ['Jan', 'Abr', 'Jul', 'Out'];
+  return (
+    <div className="mini">
+      <p className="text-sm font-semibold text-[#10343a]">Relatório de monitoramento</p>
+      <p className="text-xs text-[#5f7a80]">Trimestral · LO 0311</p>
+      <ol className="mt-4 grid grid-cols-4 gap-1.5">
+        {ciclos.map((c, i) => (
+          <li key={c} className={`rounded-lg px-2 py-2 text-center text-xs ${i < 2 ? 'bg-[#e1f5eb] text-[#1f7a5e]' : i === 2 ? 'bg-[#fff1d6] font-semibold text-[#8a5a06] ring-1 ring-[#f2c46e]' : 'bg-[#f1f5f4] text-[#7a8f93]'}`}>
+            {i < 2 && <Check className="mx-auto mb-0.5 size-3.5" aria-hidden />}{c}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs text-[#5f7a80]">Cumprido em jan. e abr. Próximo prazo em julho.</p>
+    </div>
+  );
+}
+
+function MiniDocumentos() {
+  const docs = [
+    { nome: 'Licenca-Operacao.pdf', Icone: FileText, meta: 'PDF · válido até 2028' },
+    { nome: 'Laudo-aterramento.pdf', Icone: FileText, meta: 'PDF · 1,2 MB' },
+    { nome: 'Foto-inversor.jpg', Icone: IconeImagem, meta: 'JPEG · 640 KB' },
+  ];
+  return (
+    <div className="mini">
+      <ul className="space-y-2">
+        {docs.map(({ nome, Icone, meta }) => (
+          <li key={nome} className="flex items-center gap-3 rounded-lg bg-[#f3f7f6] px-3 py-2">
+            <Icone className="size-4 shrink-0 text-[#18898d]" aria-hidden />
+            <span className="min-w-0 flex-1 truncate text-xs font-medium text-[#10343a]">{nome}</span>
+            <span className="hidden text-[11px] text-[#5f7a80] sm:inline">{meta}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs text-[#5f7a80]">PDF, PNG ou JPEG de até 8 MB, ligados à usina, licença ou condicionante.</p>
+    </div>
+  );
+}
+
+function MiniAlertas() {
+  const alertas = [
+    { cor: 'bg-[#d9534f]', texto: 'Licença de operação vencida', quando: 'há 9 dias' },
+    { cor: 'bg-[#d9534f]', texto: 'Manutenção de alta prioridade atrasada', quando: 'há 2 dias' },
+    { cor: 'bg-[#f2a12e]', texto: 'Condicionante trimestral', quando: 'em 12 dias' },
+  ];
+  return (
+    <div className="mini">
+      <ul className="space-y-2.5">
+        {alertas.map((a) => (
+          <li key={a.texto} className="flex items-start gap-2.5">
+            <span className={`mt-1.5 size-2 shrink-0 rounded-full ${a.cor}`} />
+            <span className="min-w-0 flex-1 text-xs leading-snug text-[#10343a]">{a.texto}</span>
+            <span className="shrink-0 text-[11px] text-[#5f7a80]">{a.quando}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs text-[#5f7a80]">Ordenados pelo que vence ou atrasou primeiro.</p>
+    </div>
+  );
+}
+
+const MODULOS_LARGOS = [
+  {
+    id: 'usinas', titulo: 'Usinas',
+    texto: 'Localização, capacidade e situação de cada usina à vista. Usinas inativas ficam separadas e somente para consulta, com o histórico preservado.',
+    Mini: MiniUsinas,
+  },
+  {
+    id: 'licencas', titulo: 'Licenças e conformidade',
+    texto: 'A validade de cada licença numa linha do tempo, com aviso antes do vencimento e a próxima ação indicada.',
+    Mini: MiniLicencas,
+  },
+  {
+    id: 'manutencoes', titulo: 'Manutenções',
+    texto: 'Prioridade, prazo e responsável num quadro só. O andamento muda em um clique, e as atrasadas sobem para o topo.',
+    Mini: MiniManutencoes,
+  },
+];
+
+const MODULOS_COMPACTOS = [
+  { id: 'condicionantes', titulo: 'Condicionantes', texto: 'As obrigações de cada licença, com prazo, recorrência e o histórico do que já foi cumprido.', Mini: MiniCondicionantes },
+  { id: 'documentos', titulo: 'Documentos', texto: 'Laudos, licenças e comprovantes guardados junto da usina certa, com a validade conferida.', Mini: MiniDocumentos },
+  { id: 'alertas', titulo: 'Indicadores e alertas', texto: 'O painel mostra primeiro o que precisa de ação, para a equipe começar o dia pelo mais urgente.', Mini: MiniAlertas },
+];
+
+const BENEFICIOS = [
+  { titulo: 'Tudo centralizado', texto: 'Usinas, licenças, manutenções, condicionantes e documentos no mesmo lugar, sem planilhas paralelas.' },
+  { titulo: 'Informação organizada', texto: 'Cada registro ligado à sua usina, com filtros por situação, prazo e responsável.' },
+  { titulo: 'Vencimentos à vista', texto: 'Licenças e documentos mostram quanto falta para vencer, e os alertas avisam antes.' },
+  { titulo: 'Conformidade acompanhada', texto: 'Condicionantes com prazos recorrentes e o registro de cada cumprimento.' },
+  { titulo: 'Acesso controlado', texto: 'Contas individuais com permissão de administrador, gestor ou consulta, e registro das atividades.' },
+  { titulo: 'Menos risco de perder prazos', texto: 'O que vence primeiro aparece primeiro, no painel e na lista de alertas.' },
+];
+
+const PASSOS = [
+  { titulo: 'Cadastre as usinas', texto: 'Nome, localização, capacidade e situação de cada uma.' },
+  { titulo: 'Registre o que cada usina exige', texto: 'Licenças, condicionantes, manutenções e documentos, com prazos e responsáveis.' },
+  { titulo: 'Acompanhe pelo painel', texto: 'Alertas e indicadores mostram o que fazer a seguir.' },
+];
+
 export default function PaginaInicial() {
   return (
-    <div className="landing-page min-h-screen overflow-hidden">
-      <header className="landing-cabecalho relative z-20 border-b border-white/10">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
+    <div className="landing-page min-h-screen overflow-x-clip">
+      <RevelarAoRolar />
+      <header className="landing-cabecalho absolute inset-x-0 top-0 z-30">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 lg:px-8">
           <MarcaInicio />
-          <nav aria-label="Navegação da página inicial" className="hidden items-center gap-8 text-sm font-medium text-[#aac4c4] md:flex">
-            <a href="#recursos" className="transition hover:text-white">Recursos</a>
-            <a href="#como-funciona" className="transition hover:text-white">Como funciona</a>
-            <a href="#seguranca" className="transition hover:text-white">Segurança</a>
+          <nav aria-label="Navegação da página inicial" className="hidden items-center gap-8 text-sm font-medium text-[#b6cfcf] md:flex">
+            <a href="#modulos" className="landing-link">Módulos</a>
+            <a href="#beneficios" className="landing-link">Benefícios</a>
+            <a href="#como-comecar" className="landing-link">Como começar</a>
           </nav>
-          <Link href="/login" className="landing-botao-primario inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold sm:px-5 sm:text-sm">
-            Acessar plataforma <ArrowRight className="size-4" aria-hidden="true" />
+          <Link href="/login" className="landing-botao-primario inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold sm:px-5">
+            Entrar <ArrowRight className="landing-seta size-4" aria-hidden />
           </Link>
         </div>
       </header>
 
       <main>
-        <section className="landing-hero relative" aria-labelledby="titulo-principal">
-          <div className="landing-luz-hero pointer-events-none absolute inset-0" aria-hidden="true" />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 lg:min-h-[720px] lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:px-8 lg:pb-28 lg:pt-24">
-            <div className="relative z-10 max-w-2xl">
-              <div className="landing-etiqueta mb-7 inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.15em] sm:text-xs">
-                <span className="size-1.5 rounded-full bg-[#56d4c2]" />
-                Gestão inteligente para energia solar
-              </div>
-              <h1 id="titulo-principal" className="landing-titulo max-w-[680px] text-[clamp(3rem,6.3vw,5.9rem)] font-black leading-[1.03] tracking-[-0.07em] text-[#f6f5ec]">
-                Menos caos.<br />
-                Mais <span className="landing-texto-gradiente">energia</span><br />
-                para crescer.
-              </h1>
-              <p className="mt-7 max-w-[520px] text-base leading-relaxed text-[#aac4c4] sm:text-lg">
-                Acompanhe usinas, licenças, manutenções e pendências em um só lugar. Uma plataforma feita para sua equipe encontrar o que importa sem complicação.
-              </p>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
-                <Link href="/login" className="landing-botao-primario inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-bold">
-                  Entrar no Solaria <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-                <a href="#recursos" className="landing-botao-secundario inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold">
-                  Explorar recursos <ChevronRight className="size-4" aria-hidden="true" />
-                </a>
-              </div>
-              <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs text-[#95b6b7] sm:text-sm">
-                <span className="inline-flex items-center gap-2"><CircleCheck className="size-4 text-[#67d9bc]" /> Informações centralizadas</span>
-                <span className="inline-flex items-center gap-2"><CircleCheck className="size-4 text-[#67d9bc]" /> Acesso por permissões</span>
-              </div>
+        <section className="landing-hero relative isolate overflow-hidden" aria-labelledby="titulo-principal">
+          <div className="landing-ceu absolute inset-0 -z-10" aria-hidden />
+          <SolEmCamadas className="landing-sol" />
+          <div className="landing-horizonte absolute inset-x-0 bottom-0" aria-hidden><CampoSolar /></div>
+          <div className="landing-hero-conteudo relative z-10 mx-auto max-w-7xl px-5 pt-32 sm:pt-40 lg:px-8">
+            <h1 id="titulo-principal" className="landing-titulo text-[clamp(2.5rem,6.6vw,5.4rem)] font-extrabold leading-[1] text-[#f7f4ea]">
+              <span className="block">Energia que transforma.</span>
+              <span className="block">Gestão que simplifica.</span>
+            </h1>
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-[#b9d0d0] sm:text-xl">
+              Gerencie usinas solares, licenças, manutenções e obrigações ambientais em uma única plataforma.
+            </p>
+            <div className="mt-10 flex flex-wrap items-center gap-3">
+              <Link href="/login" className="landing-botao-primario inline-flex min-h-12 items-center gap-2 rounded-full px-7 py-3 text-base font-bold">
+                Acessar plataforma <ArrowRight className="landing-seta size-4" aria-hidden />
+              </Link>
+              <a href="#modulos" className="landing-botao-secundario inline-flex min-h-12 items-center rounded-full px-6 py-3 text-base font-semibold">Conhecer os módulos</a>
             </div>
-            <PreviaPlataforma />
           </div>
         </section>
 
-        <section id="recursos" className="landing-secao-clara scroll-mt-20 px-5 py-20 sm:py-24 lg:px-8" aria-labelledby="titulo-recursos">
+        <section id="modulos" className="landing-papel scroll-mt-6 px-5 py-24 sm:py-32 lg:px-8" aria-labelledby="titulo-modulos">
           <div className="mx-auto max-w-7xl">
-            <div className="max-w-2xl">
-              <p className="landing-sobretitulo">Tudo conectado</p>
-              <h2 id="titulo-recursos" className="mt-3 text-3xl font-extrabold leading-tight tracking-[-0.055em] text-[#0b3037] sm:text-5xl">Uma operação mais clara começa aqui.</h2>
-              <p className="mt-4 text-base leading-relaxed text-[#557077]">Cada área foi pensada para mostrar o necessário e facilitar o trabalho diário, sem telas sobrecarregadas.</p>
-            </div>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {recursos.map(({ titulo, descricao, Icone, classe }) => (
-                <article key={titulo} className="landing-card-recurso rounded-3xl border border-[#dbe9e6] bg-white p-7 shadow-[0_8px_30px_rgba(11,48,55,0.04)]">
-                  <span className={`mb-6 flex size-12 items-center justify-center rounded-2xl ${classe}`}><Icone className="size-6" aria-hidden="true" /></span>
-                  <h3 className="text-lg font-bold tracking-[-0.035em] text-[#10343a]">{titulo}</h3>
-                  <p className="mt-2 text-sm leading-7 text-[#617b80]">{descricao}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+            <h2 id="titulo-modulos" className="landing-h2 max-w-3xl text-[#0b3037]">Tudo o que a operação acompanha, no mesmo lugar.</h2>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#4f6a70]">Seis áreas que conversam entre si. As miniaturas abaixo usam dados de exemplo.</p>
 
-        <section id="como-funciona" className="landing-secao-verde scroll-mt-20 px-5 py-20 sm:py-24 lg:px-8" aria-labelledby="titulo-como-funciona">
-          <div className="mx-auto grid max-w-7xl items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
-            <div>
-              <p className="landing-sobretitulo">Simples desde o primeiro acesso</p>
-              <h2 id="titulo-como-funciona" className="mt-3 text-3xl font-extrabold leading-tight tracking-[-0.055em] text-[#0b3037] sm:text-5xl">Da informação à ação, sem perder tempo.</h2>
-              <p className="mt-5 max-w-md leading-7 text-[#557077]">Uma visão organizada ajuda a equipe a saber onde começar e o que acompanhar.</p>
-            </div>
-            <div className="space-y-4">
-              {[
-                { n: '01', titulo: 'Cadastre suas usinas', texto: 'Reúna dados importantes em um único cadastro e mantenha a situação de cada usina visível.', Icone: Layers3 },
-                { n: '02', titulo: 'Organize licenças e tarefas', texto: 'Associe documentos e manutenções às usinas, com prazos e responsáveis definidos.', Icone: CalendarClock },
-                { n: '03', titulo: 'Acompanhe o que precisa de atenção', texto: 'Use o painel e os alertas para encontrar pendências e agir com prioridade.', Icone: BellRing },
-              ].map(({ n, titulo, texto, Icone }) => (
-                <article key={n} className="flex items-start gap-4 rounded-2xl border border-[#d8e8e2] bg-white/75 p-5 sm:gap-5 sm:p-6">
-                  <span className="font-mono text-sm font-bold text-[#298b91]">{n}</span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-base font-bold text-[#10343a] sm:text-lg">{titulo}</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#617b80]">{texto}</p>
+            <div className="mt-20 space-y-24 sm:space-y-32">
+              {MODULOS_LARGOS.map(({ id, titulo, texto, Mini }, i) => (
+                <article key={id} id={id} data-revelar="" className={`landing-modulo grid items-center gap-10 lg:grid-cols-12 lg:gap-16 ${i % 2 ? 'lg:[&>div:first-child]:order-2' : ''}`}>
+                  <div className="lg:col-span-5">
+                    <h3 className="text-[clamp(1.75rem,3vw,2.4rem)] font-bold leading-tight text-[#0b3037]">{titulo}</h3>
+                    <p className="mt-4 max-w-md text-lg leading-relaxed text-[#4f6a70]">{texto}</p>
                   </div>
-                  <Icone className="mt-0.5 size-5 shrink-0 text-[#3b9c9e]" aria-hidden="true" />
+                  <div className="lg:col-span-7"><Mini /></div>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-28 grid gap-x-8 gap-y-14 md:grid-cols-3">
+              {MODULOS_COMPACTOS.map(({ id, titulo, texto, Mini }) => (
+                <article key={id} id={id} data-revelar="" className="landing-modulo flex flex-col">
+                  <h3 className="text-xl font-bold text-[#0b3037]">{titulo}</h3>
+                  <p className="mt-2 mb-6 leading-relaxed text-[#4f6a70]">{texto}</p>
+                  <div className="mt-auto"><Mini /></div>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="seguranca" className="landing-secao-escura scroll-mt-20 px-5 py-20 sm:py-24 lg:px-8" aria-labelledby="titulo-seguranca">
-          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-10 lg:flex-row lg:items-center">
-            <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6dd3d0]">Acesso responsável</p>
-              <h2 id="titulo-seguranca" className="mt-3 text-3xl font-extrabold tracking-[-0.055em] text-white sm:text-5xl">Cada pessoa com o acesso certo.</h2>
-              <p className="mt-5 leading-7 text-[#a2bdc0]">Contas individuais, permissões de administrador, gestor ou consulta e registro de atividades ajudam a organizar o trabalho em equipe.</p>
-            </div>
-            <div className="grid w-full gap-3 sm:grid-cols-2 lg:max-w-[390px]">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-5"><LockKeyhole className="size-7 text-[#f4b54b]" aria-hidden="true" /><p className="mt-4 text-sm font-semibold text-white">Contas individuais</p></div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-5"><ShieldCheck className="size-7 text-[#65cdb9]" aria-hidden="true" /><p className="mt-4 text-sm font-semibold text-white">Permissões por perfil</p></div>
-            </div>
+        <section id="beneficios" className="landing-escuro scroll-mt-6 px-5 py-24 sm:py-32 lg:px-8" aria-labelledby="titulo-beneficios">
+          <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-12">
+            <h2 id="titulo-beneficios" className="landing-h2 text-[#f7f4ea] lg:col-span-4">Por que reunir tudo num só sistema</h2>
+            <dl className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-8">
+              {BENEFICIOS.map((b) => (
+                <div key={b.titulo} data-revelar="" className="landing-beneficio border-t border-[#2a5560] pt-5">
+                  <dt className="text-lg font-semibold text-[#f7f4ea]">{b.titulo}</dt>
+                  <dd className="mt-2 leading-relaxed text-[#a9c3c4]">{b.texto}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
-        <section className="landing-cta px-5 py-20 text-center sm:py-24 lg:px-8" aria-labelledby="titulo-cta">
-          <div className="mx-auto max-w-3xl">
-            <p className="landing-sobretitulo">Seu próximo passo</p>
-            <h2 id="titulo-cta" className="mt-3 text-3xl font-extrabold leading-tight tracking-[-0.055em] text-[#0b3037] sm:text-5xl">Pronto para organizar sua operação?</h2>
-            <p className="mx-auto mt-4 max-w-xl leading-7 text-[#557077]">Acesse sua conta para acompanhar as informações e começar o dia sabendo o que precisa ser feito.</p>
-            <Link href="/login" className="landing-botao-primario mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-8 py-3 text-sm font-bold">
-              Acessar plataforma <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
+        <section id="como-comecar" className="landing-papel scroll-mt-6 px-5 py-24 sm:py-32 lg:px-8" aria-labelledby="titulo-como-comecar">
+          <div className="mx-auto max-w-7xl">
+            <h2 id="titulo-como-comecar" className="landing-h2 max-w-2xl text-[#0b3037]">Como começar</h2>
+            <ol className="landing-passos mt-14 grid gap-10 md:grid-cols-3">
+              {PASSOS.map((p, i) => (
+                <li key={p.titulo} data-revelar="" className="landing-passo relative">
+                  <span className="landing-passo-numero">{i + 1}</span>
+                  <h3 className="mt-5 text-xl font-bold text-[#0b3037]">{p.titulo}</h3>
+                  <p className="mt-2 leading-relaxed text-[#4f6a70]">{p.texto}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-24 flex flex-col items-start gap-6 rounded-[28px] bg-[#0b3a44] px-7 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-12">
+              <div>
+                <p className="text-2xl font-bold text-[#f7f4ea] sm:text-3xl">Comece pelo painel.</p>
+                <p className="mt-2 text-[#a9c3c4]">Entre com a conta criada pelo administrador da sua equipe.</p>
+              </div>
+              <Link href="/login" className="landing-botao-primario inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full px-7 py-3 text-base font-bold">
+                Entrar no Solaria <ArrowRight className="landing-seta size-4" aria-hidden />
+              </Link>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#051e26] px-5 py-8 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+      <footer className="bg-[#041d24] px-5 py-10 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
           <MarcaInicio />
-          <div className="flex flex-wrap gap-5 text-sm text-[#a2bdc0]">
-            <a href="#recursos" className="hover:text-white">Recursos</a>
-            <a href="#como-funciona" className="hover:text-white">Como funciona</a>
-            <Link href="/login" className="hover:text-white">Entrar</Link>
-          </div>
+          <nav aria-label="Rodapé" className="flex flex-wrap gap-6 text-sm text-[#a2bdc0]">
+            <a href="#modulos" className="landing-link">Módulos</a>
+            <a href="#beneficios" className="landing-link">Benefícios</a>
+            <Link href="/login" className="landing-link">Entrar</Link>
+          </nav>
         </div>
       </footer>
     </div>

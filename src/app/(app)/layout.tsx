@@ -2,7 +2,11 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
 import { Shell } from '@/components/shell';
+import { HojeInicial } from '@/hooks/useHoje';
+import { hojeServidor } from '@/lib/fuso';
 import { buscarDados, buscarPerfil } from '@/lib/consultas';
+import { banco } from '@/lib/db';
+import { buscarDocumentos } from '@/lib/documentos';
 import { COOKIE_SESSAO, lerSessao } from '@/lib/sessao';
 import { verificarUsuarioSessao } from '@/lib/usuarios';
 import type { Sessao } from '@/types/solar';
@@ -23,15 +27,34 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // para cá. A rota /sessao-expirada apaga o cookie antes de levar ao login.
   if (!sessao) redirect('/sessao-expirada');
 
-  const [perfil, dados] = await Promise.all([buscarPerfil(sessao.sub), buscarDados()]);
+  const [perfil, dados, documentos] = await Promise.all([buscarPerfil(sessao.sub), buscarDados(), buscarDocumentosIniciais()]);
   const qc = new QueryClient();
   qc.setQueryData<Sessao>(['sessao'], { email: sessao.email, nome: sessao.nome, papel: sessao.papel });
   if (perfil) qc.setQueryData(['perfil'], perfil);
   qc.setQueryData(['dados'], dados);
+  if (documentos) qc.setQueryData(['documentos'], documentos);
 
   return (
     <HydrationBoundary state={dehydrate(qc)}>
-      <Shell>{children}</Shell>
+      {/* Mesma data no HTML e na hidratação, qualquer que seja o fuso do servidor (ver useHoje). */}
+      <HojeInicial valor={hojeServidor()}>
+        <Shell>{children}</Shell>
+      </HojeInicial>
     </HydrationBoundary>
   );
+}
+
+/**
+ * Metadados dos documentos (nunca o conteúdo), para os alertas do sino, do menu e do dashboard já
+ * virem prontos no HTML, iguais no servidor e no navegador (sem divergência na hidratação).
+ * Se falhar (ex.: banco ainda sem a migração 0003), a página abre assim mesmo: o navegador busca
+ * pela API e, se lá também falhar, as telas mostram "alertas indisponíveis" em vez de "tudo em dia".
+ */
+async function buscarDocumentosIniciais() {
+  try {
+    return await buscarDocumentos(banco, {});
+  } catch (e) {
+    console.error('[solaria] Não foi possível carregar os documentos no layout:', e);
+    return null;
+  }
 }

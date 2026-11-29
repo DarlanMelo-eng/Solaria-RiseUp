@@ -1,3 +1,4 @@
+import { validarBancoTeste } from './banco-teste';
 import { randomBytes } from 'node:crypto';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -23,14 +24,15 @@ testar('/api/dados num banco ainda sem a migração 0002', () => {
   let buscarDados: typeof import('@/lib/consultas').buscarDados;
   let dadosGET: typeof import('@/app/api/dados/route').GET;
   let cookie: string;
+  let papelRestrito: string | undefined;
   const sql = (texto: string) => apoio.query(texto);
-  const codigoDoErro = (e: unknown) => (e as { cause?: { code?: string }; code?: string }).cause?.code ?? (e as { code?: string }).code;
+  const codigoDoErro = (e: unknown) => {
+    const erro = e as { cause?: { code?: string }; code?: string } | null | undefined;
+    return erro?.cause?.code ?? erro?.code;
+  };
 
   beforeAll(async () => {
-    const urlTeste = process.env.TEST_DATABASE_URL;
-    if (!urlTeste || urlTeste === process.env.DATABASE_URL) {
-      throw new Error('TEST_DATABASE_URL deve apontar para banco isolado de DATABASE_URL.');
-    }
+    const urlTeste = await validarBancoTeste();
     apoio = new Pool({ connectionString: urlTeste, max: 2 });
     const { drizzle } = await import('drizzle-orm/node-postgres');
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
@@ -42,8 +44,22 @@ testar('/api/dados num banco ainda sem a migração 0002', () => {
       await sql(`CREATE TABLE ${ESQUEMA}.${tabela} (LIKE public.${tabela} INCLUDING ALL)`);
     }
 
-    const separador = urlTeste.includes('?') ? '&' : '?';
-    process.env.DATABASE_URL = `${urlTeste}${separador}options=${encodeURIComponent(`-c search_path=${ESQUEMA}`)}`;
+    // O usuário inicial do PostgreSQL no CI é superusuário: REVOKE não o restringe.
+    // Use um papel temporário sem esse privilégio em todas as conexões da aplicação.
+    const { rows: papeis } = await apoio.query<{ rolsuper: boolean }>(
+      'SELECT rolsuper FROM pg_roles WHERE rolname = current_user',
+    );
+    if (papeis[0]?.rolsuper) {
+      const nome = `solaria_teste_${randomBytes(8).toString('hex')}`;
+      await sql(`CREATE ROLE ${nome} NOLOGIN NOSUPERUSER`);
+      papelRestrito = nome;
+      await sql(`GRANT USAGE ON SCHEMA ${ESQUEMA} TO ${papelRestrito}`);
+      await sql(`GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA ${ESQUEMA} TO ${papelRestrito}`);
+    }
+    const urlAplicacao = new URL(urlTeste);
+    const opcoes = `-c search_path=${ESQUEMA}${papelRestrito ? ` -c role=${papelRestrito}` : ''}`;
+    urlAplicacao.searchParams.set('options', opcoes);
+    process.env.DATABASE_URL = urlAplicacao.toString();
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
@@ -69,8 +85,12 @@ testar('/api/dados num banco ainda sem a migração 0002', () => {
   afterAll(async () => {
     await pool?.end();
     if (apoio) {
-      await sql(`DROP SCHEMA IF EXISTS ${ESQUEMA} CASCADE`);
-      await apoio.end();
+      try {
+        await sql(`DROP SCHEMA IF EXISTS ${ESQUEMA} CASCADE`);
+        if (papelRestrito) await sql(`DROP ROLE IF EXISTS ${papelRestrito}`);
+      } finally {
+        await apoio.end();
+      }
     }
   });
 
@@ -106,38 +126,26 @@ testar('/api/dados num banco ainda sem a migração 0002', () => {
     }
   });
 
-  it('erro de permissão (42501) na consulta de condicionantes NÃO é escondido', async () => {
-    // REVOKE SELECT não simula falta de permissão quando TEST_DATABASE_URL usa
-    // um superusuário (como postgres). Injetar o erro apenas na consulta nova
-    // verifica a propagação sem modificar privilégios ou objetos no banco.
-    const consultaOriginal = pool.query.bind(pool) as (...args: unknown[]) => Promise<unknown>;
-    let simulouPermissao = false;
-    const espionagem = vi.spyOn(pool, 'query').mockImplementation(((...args: unknown[]) => {
-      const entrada = args[0];
-      const texto = typeof entrada === 'string'
-        ? entrada
-        : entrada && typeof entrada === 'object' && 'text' in entrada
-          ? String(entrada.text)
-          : '';
-      if (/\bfrom\s+"condicionantes"/i.test(texto)) {
-        simulouPermissao = true;
-        return Promise.reject(Object.assign(new Error('permission denied for table condicionantes'), { code: '42501' }));
-      }
-      return consultaOriginal(...args);
-    }) as typeof pool.query);
+  it('tabela existente sem permissão NÃO é escondida: continua sendo erro (42501)', async () => {
+    await sql(`CREATE TABLE ${ESQUEMA}.condicionantes (LIKE public.condicionantes INCLUDING ALL)`);
     try {
+      await sql(`REVOKE SELECT ON ${ESQUEMA}.condicionantes FROM PUBLIC`);
+      await sql(`REVOKE SELECT ON ${ESQUEMA}.condicionantes FROM ${papelRestrito ?? 'CURRENT_USER'}`);
+      const { rows } = await pool.query<{ permitido: boolean }>(
+        "SELECT has_table_privilege(current_user, 'condicionantes', 'SELECT') AS permitido",
+      );
+      expect(rows[0]?.permitido).toBe(false);
       const erro = await buscarDados().then(() => null, (e: unknown) => e);
-      expect(simulouPermissao, 'a consulta de condicionantes deve receber o erro simulado').toBe(true);
-      expect(erro, 'buscarDados deve propagar o erro 42501').not.toBeNull();
       expect(codigoDoErro(erro)).toBe('42501');
     } finally {
-      espionagem.mockRestore();
+      await sql(`DROP TABLE ${ESQUEMA}.condicionantes`);
     }
   });
 
   it('depois de criada a tabela, as condicionantes voltam a ser listadas normalmente', async () => {
     await sql(`CREATE TABLE ${ESQUEMA}.condicionantes (LIKE public.condicionantes INCLUDING ALL)`);
     try {
+      if (papelRestrito) await sql(`GRANT SELECT, INSERT ON ${ESQUEMA}.condicionantes TO ${papelRestrito}`);
       const [licenca] = await banco.select().from(schema.licencas);
       await banco.insert(schema.condicionantes).values({
         licencaId: licenca.id, codigo: 'C-1', descricao: 'Relatório anual', categoria: 'relatorio', responsavel: 'Equipe',

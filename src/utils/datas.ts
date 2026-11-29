@@ -1,4 +1,4 @@
-import type { Licenca, Manutencao, StatusLicenca, Usina } from '@/types/solar';
+import type { Manutencao, StatusLicenca } from '@/types/solar';
 
 export const LIMITE_ALERTA_DIAS = 15; // licença: amarelo com 15 dias ou menos
 export const LIMITE_MANUTENCAO_DIAS = 7; // manutenção: "vence em breve"
@@ -66,64 +66,4 @@ export const formatarCapacidade = (kwp: number) =>
     ? `${(kwp / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} MWp`
     : `${kwp.toLocaleString('pt-BR')} kWp`;
 
-export interface Alerta {
-  id: string;
-  tipo: 'licenca' | 'manutencao';
-  gravidade: 'critica' | 'atencao';
-  titulo: string;
-  detalhe: string;
-  usinaId: string;
-  usinaNome: string;
-  dias: number;
-  href: string;
-}
-
-/** Pendências de usinas ativas (usinas inativas são somente leitura e não geram alerta). */
-export function montarAlertas(
-  usinas: Usina[],
-  licencas: Licenca[],
-  manutencoes: Manutencao[],
-  agora = new Date(),
-): Alerta[] {
-  const ativas = new Map(usinas.filter((u) => u.status === 'ativa').map((u) => [u.id, u.nome]));
-  const alertas: Alerta[] = [];
-
-  for (const l of licencas) {
-    const usinaNome = ativas.get(l.usinaId);
-    if (!usinaNome) continue;
-    const status = calcularStatusLicenca(l.dataValidade, agora);
-    if (status === 'valida') continue;
-    alertas.push({
-      id: `l-${l.id}`,
-      tipo: 'licenca',
-      gravidade: status === 'expirada' ? 'critica' : 'atencao',
-      titulo: `${l.tipo} · ${l.numero}`,
-      detalhe: `${usinaNome} — ${descreverPrazo(l.dataValidade, agora)}`,
-      usinaId: l.usinaId,
-      usinaNome,
-      dias: diasAte(l.dataValidade, agora) ?? -9999,
-      href: `/usinas/${l.usinaId}?aba=licencas`,
-    });
-  }
-
-  for (const m of manutencoes) {
-    const usinaNome = ativas.get(m.usinaId);
-    if (!usinaNome || m.status === 'concluida') continue;
-    const dias = diasAte(m.prazo, agora) ?? -9999;
-    const atrasada = dias < 0;
-    if (!atrasada && dias > LIMITE_MANUTENCAO_DIAS) continue;
-    alertas.push({
-      id: `m-${m.id}`,
-      tipo: 'manutencao',
-      gravidade: atrasada ? 'critica' : 'atencao',
-      titulo: m.titulo,
-      detalhe: `${usinaNome} — ${descreverPrazo(m.prazo, agora)}`,
-      usinaId: m.usinaId,
-      usinaNome,
-      dias,
-      href: `/usinas/${m.usinaId}?aba=manutencoes`,
-    });
-  }
-
-  return alertas.sort((a, b) => a.dias - b.dias);
-}
+// Alertas (licenças, condicionantes, documentos e manutenções): ver src/utils/alertas.ts.

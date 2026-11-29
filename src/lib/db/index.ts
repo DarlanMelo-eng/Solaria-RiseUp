@@ -15,7 +15,7 @@ function configuracao() {
   const ssl = process.env.DATABASE_SSL === 'true'
     ? { rejectUnauthorized: true, ...(process.env.DATABASE_SSL_CA && { ca: process.env.DATABASE_SSL_CA }) }
     : undefined;
-  return { connectionString, ssl, max: 10, idleTimeoutMillis: 30_000 };
+  return { connectionString, ssl, max: 10, idleTimeoutMillis: 120_000, connectionTimeoutMillis: 10_000 };
 }
 
 const globalPool = globalThis as typeof globalThis & { __solariaPool?: Pool };

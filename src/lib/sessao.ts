@@ -1,4 +1,5 @@
 import type { Papel, Sessao } from '@/types/solar';
+import { segredoSessaoValido } from './segredo-sessao';
 
 // Exclusivamente Web Crypto: importável pelo proxy sem APIs Node.
 export const COOKIE_SESSAO = 'solaria_session';
@@ -9,12 +10,19 @@ const encoder = new TextEncoder();
 
 export function validarSegredo(): string {
   const valor = process.env.SESSION_SECRET;
-  if (!valor || valor.length < 32) {
-    throw new Error('SESSION_SECRET obrigatório, com no mínimo 32 caracteres. Gere com: openssl rand -base64 32');
+  if (!segredoSessaoValido(valor)) {
+    throw new Error('SESSION_SECRET inválido. Gere 32 bytes aleatórios em Base64 ou hexadecimal (openssl rand -base64 32).');
   }
   return valor;
 }
-const chave = () => crypto.subtle.importKey('raw', encoder.encode(validarSegredo()), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+let chaveCache: { segredo: string; promessa: Promise<CryptoKey> } | undefined;
+function chave(): Promise<CryptoKey> {
+  const segredo = validarSegredo();
+  if (chaveCache?.segredo !== segredo) {
+    chaveCache = { segredo, promessa: crypto.subtle.importKey('raw', encoder.encode(segredo), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']) };
+  }
+  return chaveCache.promessa;
+}
 const paraB64u = (buf: ArrayBuffer | Uint8Array) =>
   btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const deB64u = (s: string) => {

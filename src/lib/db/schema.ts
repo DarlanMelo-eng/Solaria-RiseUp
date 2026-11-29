@@ -260,3 +260,31 @@ export const documentosConteudo = pgTable('documentos_conteudo', {
   foreignKey({ name: 'documentos_conteudo_documento_id_fkey', columns: [t.documentoId], foreignColumns: [documentos.id] }).onDelete('cascade'),
   check('documentos_conteudo_tamanho_check', sql`octet_length(${t.dados}) BETWEEN 1 AND 8388608`),
 ]);
+
+/*
+ * Foto de perfil (Lote 18). Tabela própria, 1 para 1 com o usuário, para que ler o perfil ou as
+ * preferências nunca carregue bytes. Guarda só a imagem JÁ recortada e reduzida no navegador
+ * (até 512×512); o limite de 300 KB impede que a tabela cresça com fotos originais de celular.
+ * Tipo, dimensões e estrutura são conferidos pelo conteúdo em lib/foto-perfil.ts antes de gravar.
+ * Excluir o usuário apaga a foto junto; remover a foto devolve o avatar com iniciais.
+ */
+export const TAMANHO_MAXIMO_FOTO = 300 * 1024;
+export const MIMES_FOTO = ['image/webp', 'image/jpeg', 'image/png'] as const;
+
+export const fotosPerfil = pgTable('fotos_perfil', {
+  usuarioId: uuid('usuario_id').primaryKey(),
+  /** Tipo detectado pelo conteúdo, nunca o informado pelo navegador. */
+  mime: varchar('mime', { length: 12 }).notNull(),
+  largura: integer('largura').notNull(),
+  altura: integer('altura').notNull(),
+  /** SHA-256 do conteúdo; os 16 primeiros caracteres versionam a URL (cache do navegador). */
+  sha256: char('sha256', { length: 64 }).notNull(),
+  dados: bytea('dados').notNull(),
+  atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  foreignKey({ name: 'fotos_perfil_usuario_id_fkey', columns: [t.usuarioId], foreignColumns: [usuarios.id] }).onDelete('cascade'),
+  check('fotos_perfil_mime_check', sql`${t.mime} IN ('image/webp', 'image/jpeg', 'image/png')`),
+  check('fotos_perfil_dimensoes_check', sql`${t.largura} BETWEEN 64 AND 1024 AND ${t.altura} BETWEEN 64 AND 1024`),
+  check('fotos_perfil_sha256_check', sql`${t.sha256} ~ '^[0-9a-f]{64}$'`),
+  check('fotos_perfil_tamanho_check', sql`octet_length(${t.dados}) BETWEEN 1 AND 307200`),
+]);
