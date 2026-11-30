@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Check, FileText, Image as IconeImagem } from 'lucide-react';
-import { Marca } from '@/components/marca';
-import { CampoSolar, SolEmCamadas } from '@/components/sol';
-import { RevelarAoRolar } from '@/components/revelar';
+import { Marca } from '@/frontend/components/marca';
+import { CampoSolar, SolEmCamadas } from '@/frontend/components/sol';
+import { RevelarAoRolar } from '@/frontend/components/revelar';
 
 export const metadata: Metadata = {
   title: 'Gestão de usinas solares',

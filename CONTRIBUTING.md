@@ -27,7 +27,7 @@ A branch `main` é a referência da entrega. Faça alterações em branches sepa
 ## Regras do projeto
 
 - **TypeScript estrito, sem `any`.** Se o tipo está difícil, peça ajuda no PR.
-- **Toda entrada é validada com Zod** em `src/schemas/`. O mesmo schema vale no navegador e no servidor.
+- **Toda entrada é validada com Zod** em `src/shared/schemas/`. O mesmo schema vale no navegador e no servidor.
 - **Rotas protegidas usam `exigir(req, permissao)` ou as verificações específicas do fluxo.** Preserve autenticação, origem (CSRF) e autorização. Rotas públicas de autenticação têm controles próprios.
 - **Mudanças no banco só por migração.** Nunca edite uma migração que já foi aplicada; crie outra.
 - Nomes, mensagens e comentários **em português**. Comentários explicam o *porquê*, não o *o quê*.
@@ -36,8 +36,8 @@ A branch `main` é a referência da entrega. Faça alterações em branches sepa
 ## Mudando o banco de dados
 
 ```powershell
-# 1. edite src/lib/db/schema.ts
-npm run db:generate      # cria src/lib/db/migrations/000X_nome.sql
+# 1. edite src/backend/lib/db/schema.ts
+npm run db:generate      # cria src/backend/lib/db/migrations/000X_nome.sql
 # 2. LEIA o SQL gerado. Se tiver DROP, pare e converse com o time
 # 3. Faça backup e substitua o texto abaixo pelo nome EXATO de DATABASE_URL
 $env:CONFIRMO_BACKUP="NOME_EXATO_DO_BANCO"; try { npm run db:migrate } finally { Remove-Item Env:CONFIRMO_BACKUP -ErrorAction SilentlyContinue }

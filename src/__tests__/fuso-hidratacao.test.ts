@@ -1,8 +1,8 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { HojeInicial, useHoje } from '@/hooks/useHoje';
-import { hojeServidor } from '@/lib/fuso';
+import { HojeInicial, useHoje } from '@/frontend/hooks/useHoje';
+import { hojeServidor } from '@/backend/lib/fuso';
 
 /*
  * Pendência de fuso (encerramento): o HTML do servidor usa a data do NEGÓCIO (FUSO_HORARIO), passada

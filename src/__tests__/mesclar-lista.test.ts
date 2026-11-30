@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mesclarLista } from '@/lib/mesclar-lista';
+import { mesclarLista } from '@/shared/lib/mesclar-lista';
 
 type Item = { id: string; nome: string };
 const originais: Item[] = [{ id: '1', nome: 'Usina A' }, { id: '2', nome: 'Usina B' }];

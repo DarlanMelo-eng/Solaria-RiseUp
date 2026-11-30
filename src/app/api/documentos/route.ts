@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
-import { banco } from '@/lib/db';
-import { condicionantes, documentos, documentosConteudo, licencas, usinas } from '@/lib/db/schema';
-import { registrar } from '@/lib/db/atividades';
-import { codigoPostgres, restricaoPostgres } from '@/lib/db/erros';
-import { formatarDocumento } from '@/lib/db/formatar';
-import { buscarDocumentos, lerEnvio } from '@/lib/documentos';
-import { erro, exigir, falhou, idValido } from '@/lib/http';
+import { banco } from '@/backend/lib/db';
+import { condicionantes, documentos, documentosConteudo, licencas, usinas } from '@/backend/lib/db/schema';
+import { registrar } from '@/backend/lib/db/atividades';
+import { codigoPostgres, restricaoPostgres } from '@/backend/lib/db/erros';
+import { formatarDocumento } from '@/backend/lib/db/formatar';
+import { buscarDocumentos, lerEnvio } from '@/backend/lib/documentos';
+import { erro, exigir, falhou, idValido } from '@/backend/lib/http';
 export const runtime = 'nodejs';
 
 // Regras conferidas pelo banco (migração 0003). Chegam aqui só numa corrida (ex.: a condicionante

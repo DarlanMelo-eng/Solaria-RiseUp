@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq, sql } from 'drizzle-orm';
-import { banco } from '@/lib/db';
-import { fotosPerfil } from '@/lib/db/schema';
-import { buscarPerfil } from '@/lib/consultas';
-import { registrar } from '@/lib/db/atividades';
-import { lerComLimite } from '@/lib/documentos';
-import { cabecalhosFoto, prepararFoto, TAMANHO_MAXIMO_FOTO } from '@/lib/foto-perfil';
-import { erro, exigir, falhou } from '@/lib/http';
+import { banco } from '@/backend/lib/db';
+import { fotosPerfil } from '@/backend/lib/db/schema';
+import { buscarPerfil } from '@/backend/lib/consultas';
+import { registrar } from '@/backend/lib/db/atividades';
+import { lerComLimite } from '@/backend/lib/documentos';
+import { cabecalhosFoto, prepararFoto, TAMANHO_MAXIMO_FOTO } from '@/backend/lib/foto-perfil';
+import { erro, exigir, falhou } from '@/backend/lib/http';
 
 /*
  * Foto de perfil (Lote 18). Não há id na rota: cada pessoa só lê, troca ou remove a PRÓPRIA foto,

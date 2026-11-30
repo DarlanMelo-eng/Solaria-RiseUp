@@ -2,14 +2,14 @@
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { ChevronRight, CircleCheck, ClipboardCheck, FileText, ShieldCheck, Sun, Wrench } from 'lucide-react';
-import { Card, ErroCarga, PageHeader, Skeleton, Vazio, cx } from '@/components/ui';
-import { useAtividades, useDados, useDocumentos, useSessao } from '@/hooks/useApi';
-import { meioDia, useAlertas } from '@/hooks/useAlertas';
-import { useHoje } from '@/hooks/useHoje';
-import { resumirAlertas, ROTULO_TIPO_ALERTA, type TipoAlerta } from '@/utils/alertas';
-import { calcularStatusLicenca, formatarCapacidade, formatarDataHora, manutencaoAtrasada } from '@/utils/datas';
-import { situacaoCondicionante } from '@/utils/periodicidade';
-import { contar } from '@/utils/texto';
+import { Card, ErroCarga, PageHeader, Skeleton, Vazio, cx } from '@/frontend/components/ui';
+import { useAtividades, useDados, useDocumentos, useSessao } from '@/frontend/hooks/useApi';
+import { meioDia, useAlertas } from '@/frontend/hooks/useAlertas';
+import { useHoje } from '@/frontend/hooks/useHoje';
+import { resumirAlertas, ROTULO_TIPO_ALERTA, type TipoAlerta } from '@/shared/utils/alertas';
+import { calcularStatusLicenca, formatarCapacidade, formatarDataHora, manutencaoAtrasada } from '@/shared/utils/datas';
+import { situacaoCondicionante } from '@/shared/utils/periodicidade';
+import { contar } from '@/shared/utils/texto';
 
 type Area = { chave: string; href: string; titulo: string; valor: string; detalhe: string; Icone: typeof Sun; critica: number; atencao: number; extra?: React.ReactNode };
 

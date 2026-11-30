@@ -11,8 +11,8 @@ import { NextRequest } from 'next/server';
 
 // Permite simular o PostgreSQL fora do ar só na conferência da sessão.
 const controle = vi.hoisted(() => ({ falharBanco: false }));
-vi.mock('@/lib/usuarios', async (importarOriginal) => {
-  const original = await importarOriginal<typeof import('@/lib/usuarios')>();
+vi.mock('@/backend/lib/usuarios', async (importarOriginal) => {
+  const original = await importarOriginal<typeof import('@/backend/lib/usuarios')>();
   return {
     ...original,
     verificarUsuarioSessao: vi.fn(async (sessao: Parameters<typeof original.verificarUsuarioSessao>[0]) => {
@@ -33,10 +33,10 @@ function requisicao(caminho: string, cookie?: string) {
 const deixouPassar = (r: Response) => r.headers.get('x-middleware-next') === '1' && !r.headers.get('location');
 
 testar('Sessão revogada: sem laço de redirecionamento', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let usuarios: typeof import('@/lib/db/schema').usuarios;
-  let criarToken: typeof import('@/lib/sessao').criarToken;
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let usuarios: typeof import('@/backend/lib/db/schema').usuarios;
+  let criarToken: typeof import('@/backend/lib/sessao').criarToken;
   let GET: typeof import('@/app/sessao-expirada/route').GET;
   let proxy: typeof import('@/proxy').proxy;
   let eq: typeof import('drizzle-orm').eq;
@@ -62,14 +62,14 @@ testar('Sessão revogada: sem laço de redirecionamento', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    ({ usuarios } = await import('@/lib/db/schema'));
-    ({ criarToken } = await import('@/lib/sessao'));
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    ({ usuarios } = await import('@/backend/lib/db/schema'));
+    ({ criarToken } = await import('@/backend/lib/sessao'));
     ({ GET } = await import('@/app/sessao-expirada/route'));
     ({ proxy } = await import('@/proxy'));
     ({ eq } = await import('drizzle-orm'));
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
   });
   afterEach(() => {
     controle.falharBanco = false;
@@ -202,8 +202,8 @@ testar('Sessão revogada: sem laço de redirecionamento', () => {
       // Passo 2: no /dashboard, o layout vê que o banco recusou e manda para /sessao-expirada.
       // (O layout lê cookies() e não é chamado direto aqui; conferimos a mesma decisão.)
       visitados.push('/dashboard');
-      const { verificarUsuarioSessao } = await import('@/lib/usuarios');
-      const { lerSessao } = await import('@/lib/sessao');
+      const { verificarUsuarioSessao } = await import('@/backend/lib/usuarios');
+      const { lerSessao } = await import('@/backend/lib/sessao');
       expect(await verificarUsuarioSessao((await lerSessao(u.cookie))!)).toBeNull();
       expect(deixouPassar(await proxy(requisicao('/sessao-expirada', u.cookie)))).toBe(true);
 

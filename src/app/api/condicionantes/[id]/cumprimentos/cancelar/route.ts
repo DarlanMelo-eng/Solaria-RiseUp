@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
-import { cancelamentoCumprimentoSchema } from '@/schemas/solar';
-import { banco } from '@/lib/db';
-import { condicionanteCumprimentos, condicionantes } from '@/lib/db/schema';
-import { registrar } from '@/lib/db/atividades';
-import { buscarCumprimentos, travarCondicionante } from '@/lib/db/condicionantes';
-import { formatarCondicionante } from '@/lib/db/formatar';
-import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/lib/http';
-import { vencimentoDoCiclo } from '@/utils/periodicidade';
+import { cancelamentoCumprimentoSchema } from '@/shared/schemas/solar';
+import { banco } from '@/backend/lib/db';
+import { condicionanteCumprimentos, condicionantes } from '@/backend/lib/db/schema';
+import { registrar } from '@/backend/lib/db/atividades';
+import { buscarCumprimentos, travarCondicionante } from '@/backend/lib/db/condicionantes';
+import { formatarCondicionante } from '@/backend/lib/db/formatar';
+import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/backend/lib/http';
+import { vencimentoDoCiclo } from '@/shared/utils/periodicidade';
 export const runtime = 'nodejs';
 
 /**

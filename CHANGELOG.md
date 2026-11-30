@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Próxima revisão — reorganização de camadas (não publicada)
+
+- Separação física de módulos em `src/frontend`, `src/backend` e `src/shared`, mantendo o App Router, URLs e o deploy único.
+- Imports, caminhos de migrações, scripts e testes de inspeção ajustados; nenhuma mudança intencional de regra de negócio.
+- A homologação da reorganização depende de CI e testes em ambiente isolado; não confundir com a v2.0.0 publicada.
+
+
 ## 2.0.0 — Entrega acadêmica de 29/11/2026
 
 - Gestão operacional e ambiental: usinas, licenças, condicionantes, cumprimentos, manutenções, documentos, dashboard e alertas.

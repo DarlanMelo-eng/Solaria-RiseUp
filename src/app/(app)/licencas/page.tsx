@@ -1,7 +1,7 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import { LicencasView } from '@/components/licencas-view';
-import { PageHeader } from '@/components/ui';
+import { LicencasView } from '@/frontend/components/licencas-view';
+import { PageHeader } from '@/frontend/components/ui';
 
 const STATUS = ['valida', 'proximo_vencimento', 'expirada'] as const;
 

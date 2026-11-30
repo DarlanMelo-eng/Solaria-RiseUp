@@ -2,13 +2,13 @@ import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
-import { CondicionantesView } from '@/components/condicionantes-view';
-import { HistoricoModal } from '@/components/condicionantes-modais';
-import { LicencasView } from '@/components/licencas-view';
-import { ToastProvider } from '@/components/toast';
-import type { Condicionante, CumprimentoCondicionante, DadosOperacionais, Licenca, Papel, Usina } from '@/types/solar';
-import { cumprimentoDesfazivel, filtrarCondicionantes, resumirCondicionantes } from '@/utils/condicionantes';
-import { hojeISO } from '@/utils/datas';
+import { CondicionantesView } from '@/frontend/components/condicionantes-view';
+import { HistoricoModal } from '@/frontend/components/condicionantes-modais';
+import { LicencasView } from '@/frontend/components/licencas-view';
+import { ToastProvider } from '@/frontend/components/toast';
+import type { Condicionante, CumprimentoCondicionante, DadosOperacionais, Licenca, Papel, Usina } from '@/shared/types/solar';
+import { cumprimentoDesfazivel, filtrarCondicionantes, resumirCondicionantes } from '@/shared/utils/condicionantes';
+import { hojeISO } from '@/shared/utils/datas';
 
 /*
  * Lote 12: tela de condicionantes. Regras de tela (filtro, ordem, resumo, onde mostrar "Desfazer")

@@ -5,12 +5,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 import Dashboard from '@/app/(app)/dashboard/page';
-import { HojeInicial } from '@/hooks/useHoje';
-import { useAlertas } from '@/hooks/useAlertas';
-import type { Condicionante, DadosOperacionais, Documento, Licenca, Manutencao, Sessao, Usina } from '@/types/solar';
-import { LIMITE_DOCUMENTO_DIAS, montarAlertas, resumirAlertas, type FontesAlerta } from '@/utils/alertas';
-import { hojeISO, LIMITE_ALERTA_DIAS, LIMITE_MANUTENCAO_DIAS } from '@/utils/datas';
-import { vencimentoDoCiclo } from '@/utils/periodicidade';
+import { HojeInicial } from '@/frontend/hooks/useHoje';
+import { useAlertas } from '@/frontend/hooks/useAlertas';
+import type { Condicionante, DadosOperacionais, Documento, Licenca, Manutencao, Sessao, Usina } from '@/shared/types/solar';
+import { LIMITE_DOCUMENTO_DIAS, montarAlertas, resumirAlertas, type FontesAlerta } from '@/shared/utils/alertas';
+import { hojeISO, LIMITE_ALERTA_DIAS, LIMITE_MANUTENCAO_DIAS } from '@/shared/utils/datas';
+import { vencimentoDoCiclo } from '@/shared/utils/periodicidade';
 
 /*
  * Lote 16: regra única de alertas (licenças, condicionantes, documentos e manutenções), usada pelo
@@ -147,14 +147,14 @@ describe('Classificação e consistência', () => {
 describe('Uma lógica só, sem dependência circular', () => {
   const ler = (f: string) => readFileSync(path.resolve(__dirname, '..', f), 'utf8');
   it('datas.ts não importa periodicidade nem alertas; periodicidade não importa alertas', () => {
-    expect(ler('utils/datas.ts')).not.toMatch(/from '\.\/(periodicidade|alertas)'|@\/utils\/(periodicidade|alertas)/);
-    expect(ler('utils/periodicidade.ts')).not.toMatch(/alertas/);
-    expect(ler('utils/datas.ts')).not.toMatch(/export function montarAlertas/);
+    expect(ler('shared/utils/datas.ts')).not.toMatch(/from '\.\/(periodicidade|alertas)'|@\/shared\/utils\/(periodicidade|alertas)/);
+    expect(ler('shared/utils/periodicidade.ts')).not.toMatch(/alertas/);
+    expect(ler('shared/utils/datas.ts')).not.toMatch(/export function montarAlertas/);
   });
   it('dashboard, /alertas, sino/menu e página da usina usam o mesmo hook (nenhum calcula por conta própria)', () => {
-    for (const f of ['app/(app)/dashboard/page.tsx', 'app/(app)/alertas/page.tsx', 'components/shell.tsx', 'app/(app)/usinas/[id]/page.tsx']) {
+    for (const f of ['app/(app)/dashboard/page.tsx', 'app/(app)/alertas/page.tsx', 'frontend/components/shell.tsx', 'app/(app)/usinas/[id]/page.tsx']) {
       const codigo = ler(f);
-      expect(codigo, f).toContain("from '@/hooks/useAlertas'");
+      expect(codigo, f).toContain("from '@/frontend/hooks/useAlertas'");
       expect(codigo, f).not.toMatch(/montarAlertas\(/);
     }
   });

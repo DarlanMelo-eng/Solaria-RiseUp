@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
-import { AuthLayout } from '@/components/auth-layout';
-import { Button, Campo, inputCls } from '@/components/ui';
-import { esqueciSenhaSchema } from '@/schemas/autenticacao';
+import { AuthLayout } from '@/frontend/components/auth-layout';
+import { Button, Campo, inputCls } from '@/frontend/components/ui';
+import { esqueciSenhaSchema } from '@/shared/schemas/autenticacao';
 
 export function EsqueciSenhaForm() {
   const [email, setEmail] = useState('');

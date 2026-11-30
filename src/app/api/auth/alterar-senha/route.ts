@@ -1,15 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import { banco } from '@/lib/db';
-import { resetTokens, usuarios } from '@/lib/db/schema';
-import { registrar } from '@/lib/db/atividades';
-import { erro, exigir, falhou, lerCorpo } from '@/lib/http';
-import { alterarSenhaSchema, senhaIgualEmail } from '@/schemas/autenticacao';
-import { conferirSenha, gerarHashSenha } from '@/lib/senhas';
-import { chavesTentativa, limparFalhas, registrarFalhas, segundosBloqueado } from '@/lib/tentativas';
-import { obterIp } from '@/lib/ip';
-import { enviarEmail } from '@/lib/email';
-import { COOKIE_SESSAO } from '@/lib/sessao';
+import { banco } from '@/backend/lib/db';
+import { resetTokens, usuarios } from '@/backend/lib/db/schema';
+import { registrar } from '@/backend/lib/db/atividades';
+import { erro, exigir, falhou, lerCorpo } from '@/backend/lib/http';
+import { alterarSenhaSchema, senhaIgualEmail } from '@/shared/schemas/autenticacao';
+import { conferirSenha, gerarHashSenha } from '@/backend/lib/senhas';
+import { chavesTentativa, limparFalhas, registrarFalhas, segundosBloqueado } from '@/backend/lib/tentativas';
+import { obterIp } from '@/backend/lib/ip';
+import { enviarEmail } from '@/backend/lib/email';
+import { COOKIE_SESSAO } from '@/backend/lib/sessao';
 
 export const runtime = 'nodejs';
 

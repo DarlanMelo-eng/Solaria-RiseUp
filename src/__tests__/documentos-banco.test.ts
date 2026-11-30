@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { calcularSha256 } from '@/lib/armazenamento';
+import { calcularSha256 } from '@/backend/lib/armazenamento';
 
 /*
  * Estrutura de documentos (Lote 13): migração 0003, restrições e triggers de coerência e integridade.
@@ -28,9 +28,9 @@ async function falha(promessa: Promise<unknown>, codigos: string | string[], con
 }
 
 testar('Estrutura de documentos', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
   let orm: typeof import('drizzle-orm');
   const ids = { usinas: [] as string[], usuarios: [] as string[] };
   let usinaA: string;
@@ -41,7 +41,7 @@ testar('Estrutura de documentos', () => {
   let condB: string;
   let pessoa: string;
 
-  type Campos = Partial<typeof import('@/lib/db/schema').documentos.$inferInsert>;
+  type Campos = Partial<typeof import('@/backend/lib/db/schema').documentos.$inferInsert>;
   const metadados = (conteudo: Buffer, campos: Campos = {}) => ({
     usinaId: usinaA, titulo: 'Relatório de monitoramento', tipo: 'relatorio' as const, nomeArquivo: 'relatorio.pdf',
     mime: 'application/pdf', tamanhoBytes: conteudo.length, sha256: calcularSha256(conteudo), enviadoPor: pessoa, ...campos,
@@ -60,11 +60,11 @@ testar('Estrutura de documentos', () => {
   beforeAll(async () => {
     process.env.DATABASE_URL = await validarBancoTeste();
     process.env.DATABASE_SSL = 'false';
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
     orm = await import('drizzle-orm');
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
 
     const sufixo = randomBytes(4).toString('hex');
     [usinaA, usinaB] = (await banco.insert(schema.usinas).values([
@@ -96,10 +96,10 @@ testar('Estrutura de documentos', () => {
   });
 
   describe('1. Migração 0003', () => {
-    const sql0003 = () => readFileSync(path.resolve('src/lib/db/migrations/0003_documentos.sql'), 'utf8');
+    const sql0003 = () => readFileSync(path.resolve('src/backend/lib/db/migrations/0003_documentos.sql'), 'utf8');
 
     it('é incremental: o journal mantém 0000 a 0002 e acrescenta só a 0003', () => {
-      const journal = JSON.parse(readFileSync(path.resolve('src/lib/db/migrations/meta/_journal.json'), 'utf8'));
+      const journal = JSON.parse(readFileSync(path.resolve('src/backend/lib/db/migrations/meta/_journal.json'), 'utf8'));
       // As quatro primeiras, nesta ordem; migrações posteriores podem vir depois.
       expect(journal.entries.slice(0, 4).map((e: { tag: string }) => e.tag)).toEqual(['0000_inicial', '0001_preferencias', '0002_condicionantes', '0003_documentos']);
       expect(journal.entries[3].when).toBeGreaterThan(journal.entries[2].when);

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { connection } from 'next/server';
 import './globals.css';
-import { Providers } from '@/components/providers';
+import { Providers } from '@/frontend/components/providers';
 
 export const metadata: Metadata = {
   title: { default: 'Solaria Management', template: '%s · Solaria Management' },

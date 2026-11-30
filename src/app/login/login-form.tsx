@@ -6,11 +6,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
-import { TelaAcesso } from '@/components/auth-layout';
-import { Button, Campo, inputCls } from '@/components/ui';
-import { api, ApiError } from '@/hooks/useApi';
-import { loginSchema, type LoginDados } from '@/schemas/solar';
-import type { Sessao } from '@/types/solar';
+import { TelaAcesso } from '@/frontend/components/auth-layout';
+import { Button, Campo, inputCls } from '@/frontend/components/ui';
+import { api, ApiError } from '@/frontend/hooks/useApi';
+import { loginSchema, type LoginDados } from '@/shared/schemas/solar';
+import type { Sessao } from '@/shared/types/solar';
 
 const CHAVE_INTRO = 'solaria:intro-vista';
 

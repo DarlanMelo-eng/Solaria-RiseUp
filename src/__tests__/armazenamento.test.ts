@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   calcularSha256, conteudoIntegro, detectarTipo, limparNomeArquivo, prepararArquivo, TAMANHO_MAXIMO_DOCUMENTO,
-} from '@/lib/armazenamento';
+} from '@/backend/lib/armazenamento';
 
 /* Validação de arquivos de documentos (Lote 13): tipo pelo conteúdo, limite de 8 MB, corpo cortado,
  * SHA-256 e limpeza do nome. Sem banco. */

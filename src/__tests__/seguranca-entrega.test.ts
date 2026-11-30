@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { conferirDestinoDemonstracao } from '@/lib/db/destino-demonstracao';
-import { lerJsonLimitado, LIMITE_CORPO_JSON } from '@/lib/corpo';
+import { conferirDestinoDemonstracao } from '@/backend/lib/db/destino-demonstracao';
+import { lerJsonLimitado, LIMITE_CORPO_JSON } from '@/backend/lib/corpo';
 
 const url = 'postgresql://demo:exemplo@localhost:5432/solaria_final';
 describe('Travas da entrega', () => {

@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq, sql } from 'drizzle-orm';
-import { banco } from '@/lib/db';
-import { documentos } from '@/lib/db/schema';
-import { registrar } from '@/lib/db/atividades';
-import { buscarDocumentos, travarDocumento } from '@/lib/documentos';
-import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/lib/http';
-import { documentoEdicaoSchema } from '@/schemas/solar';
+import { banco } from '@/backend/lib/db';
+import { documentos } from '@/backend/lib/db/schema';
+import { registrar } from '@/backend/lib/db/atividades';
+import { buscarDocumentos, travarDocumento } from '@/backend/lib/documentos';
+import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/backend/lib/http';
+import { documentoEdicaoSchema } from '@/shared/schemas/solar';
 export const runtime = 'nodejs';
 
 /** Metadados de um documento (sem o conteúdo). */

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { buscarDados } from '@/lib/consultas';
-import { exigir, falhou } from '@/lib/http';
+import { buscarDados } from '@/backend/lib/consultas';
+import { exigir, falhou } from '@/backend/lib/http';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

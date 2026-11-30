@@ -1,7 +1,7 @@
 import { crc32, deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { lerCabecalhoImagem, linhasPng, validarEstruturaImagem } from '@/utils/imagem';
-import { prepararFoto } from '@/lib/foto-perfil';
+import { lerCabecalhoImagem, linhasPng, validarEstruturaImagem } from '@/shared/utils/imagem';
+import { prepararFoto } from '@/backend/lib/foto-perfil';
 
 /*
  * Regressão (encerramento do Lote 18): a validação de imagens não pode confiar só no cabeçalho.

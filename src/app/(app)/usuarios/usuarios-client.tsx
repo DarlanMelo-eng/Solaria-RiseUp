@@ -2,15 +2,15 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, MailPlus, Search, Send, ShieldCheck, UserRoundX, Users } from 'lucide-react';
-import { useToast } from '@/components/toast';
-import { Paginacao } from '@/components/paginacao';
-import { Avatar } from '@/components/avatar';
-import { ApiError, api, usePerfil } from '@/hooks/useApi';
-import { Badge, Button, Card, Campo, Confirmar, ErroCarga, inputCls, Modal, PageHeader, Skeleton, Vazio } from '@/components/ui';
-import { ROTULO_PAPEL } from '@/lib/permissoes';
-import { criarUsuarioSchema } from '@/schemas/autenticacao';
-import type { Papel } from '@/types/solar';
-import { contar } from '@/utils/texto';
+import { useToast } from '@/frontend/components/toast';
+import { Paginacao } from '@/frontend/components/paginacao';
+import { Avatar } from '@/frontend/components/avatar';
+import { ApiError, api, usePerfil } from '@/frontend/hooks/useApi';
+import { Badge, Button, Card, Campo, Confirmar, ErroCarga, inputCls, Modal, PageHeader, Skeleton, Vazio } from '@/frontend/components/ui';
+import { ROTULO_PAPEL } from '@/shared/lib/permissoes';
+import { criarUsuarioSchema } from '@/shared/schemas/autenticacao';
+import type { Papel } from '@/shared/types/solar';
+import { contar } from '@/shared/utils/texto';
 
 type Usuario = { id: string; email: string; nome: string; papel: Papel; ativo: boolean; criadoEm: string; foto?: string | null };
 type Alteracao = { usuario: Usuario; papel?: Papel; ativo?: boolean };

@@ -19,11 +19,11 @@ const SENHA = 'Senha-correta-123';
 const LIMITE_HISTORICO = 50;
 
 testar('Histórico de atividades protegido de logins incorretos', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
   let orm: typeof import('drizzle-orm');
-  let registrar: typeof import('@/lib/db/atividades').registrar;
+  let registrar: typeof import('@/backend/lib/db/atividades').registrar;
   let POST: typeof import('@/app/api/auth/login/route').POST;
   let LIMITE_POR_EMAIL: number;
   let LIMITE_POR_IP: number;
@@ -45,7 +45,7 @@ testar('Histórico de atividades protegido de logins incorretos', () => {
   const emailAleatorio = () => `historico-${randomBytes(6).toString('hex')}@example.test`;
 
   async function novoUsuario(ativo = true) {
-    const { gerarHashSenha } = await import('@/lib/senhas');
+    const { gerarHashSenha } = await import('@/backend/lib/senhas');
     const email = emailAleatorio();
     const nome = `Pessoa ${randomBytes(3).toString('hex')}`;
     const [u] = await banco.insert(schema.usuarios)
@@ -72,14 +72,14 @@ testar('Histórico de atividades protegido de logins incorretos', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
     orm = await import('drizzle-orm');
-    ({ registrar } = await import('@/lib/db/atividades'));
+    ({ registrar } = await import('@/backend/lib/db/atividades'));
     ({ POST } = await import('@/app/api/auth/login/route'));
-    ({ LIMITE_POR_EMAIL, LIMITE_POR_IP } = await import('@/lib/tentativas'));
+    ({ LIMITE_POR_EMAIL, LIMITE_POR_IP } = await import('@/backend/lib/tentativas'));
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
   });
 
   beforeEach(() => {

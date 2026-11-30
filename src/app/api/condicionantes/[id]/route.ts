@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
-import { condicionanteEdicaoSchema } from '@/schemas/solar';
-import { banco, type Transacao } from '@/lib/db';
-import { condicionantes, licencas, usinas } from '@/lib/db/schema';
-import { registrar } from '@/lib/db/atividades';
-import { bloqueadoPorRelacionamento, restricaoPostgres, codigoPostgres } from '@/lib/db/erros';
-import { formatarCondicionante } from '@/lib/db/formatar';
-import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/lib/http';
+import { condicionanteEdicaoSchema } from '@/shared/schemas/solar';
+import { banco, type Transacao } from '@/backend/lib/db';
+import { condicionantes, licencas, usinas } from '@/backend/lib/db/schema';
+import { registrar } from '@/backend/lib/db/atividades';
+import { bloqueadoPorRelacionamento, restricaoPostgres, codigoPostgres } from '@/backend/lib/db/erros';
+import { formatarCondicionante } from '@/backend/lib/db/formatar';
+import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/backend/lib/http';
 export const runtime = 'nodejs';
 
 const CODIGO_REPETIDO = 'Já existe uma condicionante com esse código nesta licença';

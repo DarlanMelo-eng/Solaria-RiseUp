@@ -3,15 +3,15 @@ import { randomBytes } from 'node:crypto';
 import { crc32 } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
-import { lerCabecalhoImagem, validarEstruturaImagem } from '@/utils/imagem';
-import { prepararFoto, TAMANHO_MAXIMO_FOTO, urlFoto } from '@/lib/foto-perfil';
-import type { Perfil } from '@/schemas/perfil';
+import { lerCabecalhoImagem, validarEstruturaImagem } from '@/shared/utils/imagem';
+import { prepararFoto, TAMANHO_MAXIMO_FOTO, urlFoto } from '@/backend/lib/foto-perfil';
+import type { Perfil } from '@/shared/schemas/perfil';
 
 /*
  * Foto de perfil (Lote 18): leitura de imagens pelo conteúdo, validação no servidor e a API
  * /api/perfil/foto (só a própria foto, persistência, cabeçalhos seguros, cache versionado e banco
  * sem a migração 0004). A parte de API roda só no banco de TESTE (TEST_DATABASE_URL); como em
- * documentos-api.test.ts, nada que importe '@/lib/db' é importado no topo do arquivo.
+ * documentos-api.test.ts, nada que importe '@/backend/lib/db' é importado no topo do arquivo.
  * As imagens abaixo são reais (geradas com Pillow, 64×64 salvo indicação) e pequenas.
  */
 const WEBP_LOSSY = Buffer.from('UklGRvoAAABXRUJQVlA4IO4AAAAwCwCdASpAAEAAPm02mUmkIqKhIggAgA2JYgDQg8SUCeAfgH+g/gG5/+n/aAP0gywD+Af0D/////3/+r/doD8JY8B/ALgB/QNr/A0gXxPZe6Di9SEvqpCoyGi9qPrE8nqjgAD+Z7Vu90/4iD75f/9Ld0//S3dP/0t3T9/Zj/9bJ7w2QXSZ6zMYrBLkyvDgwrjW+ox5vi2AJNphus1IYlci5JWpwS4Tewz0HdJJtlwt9hDo2TDhLRCPQOqVYtmtEkYocqcZ8/uVm7+qhBVzvNZnifLy/uD45ZZcccx6Gy0JVC1pE4lPhX3ztRkvlAAA', 'base64');
@@ -106,14 +106,14 @@ const testar = disponivel ? describe : describe.skip;
 const ORIGEM = 'http://localhost:3000';
 
 testar('API da foto de perfil', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
   let orm: typeof import('drizzle-orm');
   let rota: typeof import('@/app/api/perfil/foto/route');
   let perfilRota: typeof import('@/app/api/perfil/route');
-  let criarToken: typeof import('@/lib/sessao').criarToken;
-  let buscarPerfil: typeof import('@/lib/consultas').buscarPerfil;
+  let criarToken: typeof import('@/backend/lib/sessao').criarToken;
+  let buscarPerfil: typeof import('@/backend/lib/consultas').buscarPerfil;
   const usuarios: { id: string; cookie: string; email: string; nome: string; versao: number }[] = [];
 
   const req = (metodo: string, quem: number | null, opcoes: { corpo?: BodyInit | ReadableStream<Uint8Array>; tipo?: string; extra?: Record<string, string>; caminho?: string } = {}) =>
@@ -137,19 +137,19 @@ testar('API da foto de perfil', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
     orm = await import('drizzle-orm');
     rota = await import('@/app/api/perfil/foto/route');
     perfilRota = await import('@/app/api/perfil/route');
-    ({ criarToken } = await import('@/lib/sessao'));
-    ({ buscarPerfil } = await import('@/lib/consultas'));
+    ({ criarToken } = await import('@/backend/lib/sessao'));
+    ({ buscarPerfil } = await import('@/backend/lib/consultas'));
     expect(pool.options.connectionString).toBe(process.env.TEST_DATABASE_URL);
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
     // Se uma execução anterior caiu no meio do teste sem a 0004, devolve o nome da tabela.
     const [{ existe }] = (await banco.execute<{ existe: boolean }>(orm.sql`SELECT to_regclass('public.zz_lote18_fotos') IS NOT NULL AS existe`)).rows;
     if (existe) await banco.execute(orm.sql.raw('ALTER TABLE "zz_lote18_fotos" RENAME TO "fotos_perfil"'));
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
     for (const papel of ['consulta', 'gestor', 'admin'] as const) {
       const email = `foto-${papel}-${randomBytes(4).toString('hex')}@example.test`;
       const [u] = await banco.insert(schema.usuarios).values({ email, nome: `Foto ${papel}`, papel, senhaHash: 'nao-usado' }).returning();

@@ -5,16 +5,16 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
-import { aplicarConfirmado } from '@/hooks/useApi';
-import { meioDia } from '@/hooks/useAlertas';
-import { _paraTestes } from '@/hooks/useHoje';
-import { LicencasView } from '@/components/licencas-view';
-import { ManutencoesView } from '@/components/manutencoes-view';
-import type { Condicionante, Documento, Licenca, Manutencao, Sessao, Usina } from '@/types/solar';
-import { montarAlertas } from '@/utils/alertas';
-import { filtrarCondicionantes, resumirCondicionantes } from '@/utils/condicionantes';
-import { diasAte, hojeISO } from '@/utils/datas';
-import { filtrarDocumentos } from '@/utils/documentos';
+import { aplicarConfirmado } from '@/frontend/hooks/useApi';
+import { meioDia } from '@/frontend/hooks/useAlertas';
+import { _paraTestes } from '@/frontend/hooks/useHoje';
+import { LicencasView } from '@/frontend/components/licencas-view';
+import { ManutencoesView } from '@/frontend/components/manutencoes-view';
+import type { Condicionante, Documento, Licenca, Manutencao, Sessao, Usina } from '@/shared/types/solar';
+import { montarAlertas } from '@/shared/utils/alertas';
+import { filtrarCondicionantes, resumirCondicionantes } from '@/shared/utils/condicionantes';
+import { diasAte, hojeISO } from '@/shared/utils/datas';
+import { filtrarDocumentos } from '@/shared/utils/documentos';
 
 /*
  * Lote 17: estabilidade. Cache após mutações, virada do dia, escopo "só usinas ativas" nos filtros de
@@ -187,8 +187,8 @@ describe('Travas contra regressões de produção', () => {
     expect(ler('proxy.ts')).toMatch(/'nonce-\$\{nonce\}' 'strict-dynamic'/);
   });
   it('área logada: todo Link declara prefetch (menu completo; demais desligado)', () => {
-    for (const f of ['components/shell.tsx', 'app/(app)/dashboard/page.tsx', 'app/(app)/alertas/page.tsx', 'components/licencas-view.tsx',
-      'components/condicionantes-view.tsx', 'components/manutencoes-view.tsx', 'components/documentos-view.tsx', 'app/(app)/usinas/page.tsx', 'app/(app)/usinas/[id]/page.tsx']) {
+    for (const f of ['frontend/components/shell.tsx', 'app/(app)/dashboard/page.tsx', 'app/(app)/alertas/page.tsx', 'frontend/components/licencas-view.tsx',
+      'frontend/components/condicionantes-view.tsx', 'frontend/components/manutencoes-view.tsx', 'frontend/components/documentos-view.tsx', 'app/(app)/usinas/page.tsx', 'app/(app)/usinas/[id]/page.tsx']) {
       const fonte = ts.createSourceFile(f, ler(f), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
       const invalidos: string[] = [];
       function visitar(no: ts.Node) {
@@ -196,7 +196,7 @@ describe('Travas contra regressões de produção', () => {
           const prop = no.attributes.properties.find((a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && a.name.getText(fonte) === 'prefetch');
           let pai: ts.Node | undefined = no.parent;
           while (pai && !ts.isFunctionDeclaration(pai)) pai = pai.parent;
-          const menu = f === 'components/shell.tsx' && pai && ts.isFunctionDeclaration(pai) && pai.name?.text === 'Navegacao';
+          const menu = f === 'frontend/components/shell.tsx' && pai && ts.isFunctionDeclaration(pai) && pai.name?.text === 'Navegacao';
           const inicial = prop?.initializer;
           const valido = prop && (menu ? !inicial || (ts.isJsxExpression(inicial) && inicial.expression?.kind === ts.SyntaxKind.TrueKeyword)
             : inicial && ts.isJsxExpression(inicial) && inicial.expression?.kind === ts.SyntaxKind.FalseKeyword);

@@ -85,7 +85,7 @@ npm run dev              # abre em http://localhost:3000
 Para a apresentação acadêmica, após migrar o banco local `solaria_final` e criar o administrador com o seed original, faça backup e execute:
 
 ```powershell
-npx --no-install tsx src/lib/db/seed-demonstracao.ts --confirmar=solaria_final
+npx --no-install tsx src/backend/lib/db/seed-demonstracao.ts --confirmar=solaria_final
 ```
 
 O carregador exige uma `DATABASE_URL` local explícita, sem parâmetros na URL, e nunca roda em produção. Cria dados fictícios e contas de demonstração sem apagar registros; guarde as senhas aleatórias exibidas no terminal em local privado. Use `TEST_DATABASE_URL` exclusivamente com um banco descartável chamado `solaria_test`, em uma URL PostgreSQL explícita sem parâmetros adicionais. O banco da aplicação deve ter outro nome.
@@ -112,27 +112,29 @@ As migrações vão de `0000` a `0004` (a `0004` só acrescenta a tabela da foto
 | `npm run lint` / `npm run typecheck` | Estilo do código / erros de tipo |
 | `npm run build` e `npm start` | Versão de produção (o `start` exige as variáveis de produção) |
 | `npm run db:migrate` | Aplica as migrações pendentes |
-| `npm run db:generate` | Gera uma nova migração depois de mudar `src/lib/db/schema.ts` |
+| `npm run db:generate` | Gera uma nova migração depois de mudar `src/backend/lib/db/schema.ts` |
 | `npm run db:seed` | Admin + dados de exemplo |
 
 ---
 
 ## Estrutura de pastas
 
+Esta edição reorganiza os módulos por camada sem criar dois serviços independentes. A versão online permanece a v2.0.0 até a revisão e homologação desta proposta. Veja [separação das camadas](docs/SEPARACAO-CAMADAS.md).
+
 ```
 src/
-├── app/                  Páginas e rotas (App Router)
-│   ├── (app)/            Área logada: dashboard, usinas, licenças, condicionantes, documentos, manutenções, alertas, perfil, usuários
-│   ├── api/              API REST (cada pasta é uma rota)
+├── app/                  Rotas Next.js: páginas, layouts e API REST
+│   ├── (app)/            Área autenticada
+│   ├── api/              Entradas HTTP do backend
 │   ├── login/, esqueci-senha/, redefinir-senha/
-│   └── page.tsx          Página pública de apresentação
-├── components/           Componentes de interface reutilizáveis
-├── hooks/useApi.ts       Comunicação com a API e cache (TanStack Query)
-├── lib/                  Regras do servidor: sessão, senhas, permissões, e-mail, consultas
-│   └── db/               Schema do banco, migrações e seed
-├── schemas/              Validações com Zod (usadas no navegador e no servidor)
-├── types/, utils/        Tipos e funções auxiliares
-├── proxy.ts              Protege as rotas e aplica a política de segurança (CSP)
+│   └── page.tsx          Página pública
+├── frontend/
+│   ├── components/       Componentes React e interface
+│   └── hooks/            Comunicação com API, cache e estado
+├── backend/lib/          Serviços de servidor, autorização, e-mail, sessão
+│   └── db/               Drizzle, schema, migrações, consultas e seeds
+├── shared/               Tipos, schemas, utilitários e regras compartilháveis
+├── proxy.ts              Entrada de proteção das requisições
 └── __tests__/            Testes automatizados
 ```
 
@@ -140,6 +142,10 @@ src/
 
 | Documento | Conteúdo |
 |---|---|
+| [Mapa de rotas HTTP](docs/ROTAS-API.md) | Endpoints e arquivos de implementação |
+| [Validação da reorganização](docs/VALIDACAO-REORGANIZACAO.md) | Evidências e testes ainda necessários |
+| [Separação das camadas](docs/SEPARACAO-CAMADAS.md) | Mapa dos arquivos, responsabilidades e validação da reorganização |
+| [Implantação em nuvem](docs/IMPLANTACAO-NUVEM.md) | Guia de reprodução, configuração e segurança |
 | [Arquitetura](docs/ARQUITETURA.md) | Requisições, autenticação, cache e segurança |
 | [Banco de dados](docs/BANCO-DE-DADOS.md) | Visão conceitual, modelo lógico e referência física resumida das 13 tabelas |
 | [Estado do projeto](docs/ESTADO-DO-PROJETO.md) | Evidências do CI e limites da entrega acadêmica |

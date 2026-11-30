@@ -1,14 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { randomBytes } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
-import { criarUsuarioSchema, atualizarUsuarioSchema } from '@/schemas/autenticacao';
-import { banco, pool } from '@/lib/db';
-import { usuarios, fotosPerfil } from '@/lib/db/schema';
-import { registrar } from '@/lib/db/atividades';
-import { codigoPostgres } from '@/lib/db/erros';
-import { emitirToken, enviarLinkRecuperacao } from '@/lib/recuperacao';
-import { gerarHashSenha } from '@/lib/senhas';
-import { erro, exigir, falhou, lerCorpo } from '@/lib/http';
+import { criarUsuarioSchema, atualizarUsuarioSchema } from '@/shared/schemas/autenticacao';
+import { banco, pool } from '@/backend/lib/db';
+import { usuarios, fotosPerfil } from '@/backend/lib/db/schema';
+import { registrar } from '@/backend/lib/db/atividades';
+import { codigoPostgres } from '@/backend/lib/db/erros';
+import { emitirToken, enviarLinkRecuperacao } from '@/backend/lib/recuperacao';
+import { gerarHashSenha } from '@/backend/lib/senhas';
+import { erro, exigir, falhou, lerCorpo } from '@/backend/lib/http';
 export const runtime = 'nodejs';
 
 export async function GET(req: NextRequest) {

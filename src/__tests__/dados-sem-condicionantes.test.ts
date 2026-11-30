@@ -18,10 +18,10 @@ const ESQUEMA = 'lote11_sem_0002';
 
 testar('/api/dados num banco ainda sem a migração 0002', () => {
   let apoio: Pool; // conexão normal (schema public), só para preparar e limpar
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
-  let buscarDados: typeof import('@/lib/consultas').buscarDados;
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
+  let buscarDados: typeof import('@/backend/lib/consultas').buscarDados;
   let dadosGET: typeof import('@/app/api/dados/route').GET;
   let cookie: string;
   let papelRestrito: string | undefined;
@@ -36,7 +36,7 @@ testar('/api/dados num banco ainda sem a migração 0002', () => {
     apoio = new Pool({ connectionString: urlTeste, max: 2 });
     const { drizzle } = await import('drizzle-orm/node-postgres');
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(drizzle(apoio), { migrationsFolder: './src/lib/db/migrations' }); // public completo, como nos outros testes
+    await migrate(drizzle(apoio), { migrationsFolder: './src/backend/lib/db/migrations' }); // public completo, como nos outros testes
     await sql(`DROP SCHEMA IF EXISTS ${ESQUEMA} CASCADE`);
     await sql(`CREATE SCHEMA ${ESQUEMA}`);
     // Estado do banco principal hoje: as tabelas antigas existem, `condicionantes` não.
@@ -63,9 +63,9 @@ testar('/api/dados num banco ainda sem a migração 0002', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
-    ({ buscarDados } = await import('@/lib/consultas'));
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
+    ({ buscarDados } = await import('@/backend/lib/consultas'));
     ({ GET: dadosGET } = await import('@/app/api/dados/route'));
 
     // Confere que a conexão da aplicação enxerga só o schema temporário.
@@ -78,7 +78,7 @@ testar('/api/dados num banco ainda sem a migração 0002', () => {
     await banco.insert(schema.manutencoes).values({ usinaId: usina.id, titulo: 'Limpeza dos painéis', responsavel: 'Equipe', prazo: '2027-01-10', prioridade: 'media', status: 'pendente' });
     const email = `sem0002-${randomBytes(4).toString('hex')}@example.test`;
     const [u] = await banco.insert(schema.usuarios).values({ email, nome: 'Pessoa consulta', papel: 'consulta', senhaHash: 'nao-usado' }).returning();
-    const { criarToken } = await import('@/lib/sessao');
+    const { criarToken } = await import('@/backend/lib/sessao');
     cookie = await criarToken({ sub: u.id, v: u.versaoToken, email, nome: u.nome, papel: 'consulta' });
   });
 

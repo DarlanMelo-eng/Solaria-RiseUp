@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { redefinirSenhaSchema } from '@/schemas/autenticacao';
-import { erro, lerCorpo, protegerOrigem } from '@/lib/http';
-import { redefinirSenha } from '@/lib/recuperacao';
+import { redefinirSenhaSchema } from '@/shared/schemas/autenticacao';
+import { erro, lerCorpo, protegerOrigem } from '@/backend/lib/http';
+import { redefinirSenha } from '@/backend/lib/recuperacao';
 export const runtime = 'nodejs';
 export async function POST(req: NextRequest) {
   const csrf = protegerOrigem(req);

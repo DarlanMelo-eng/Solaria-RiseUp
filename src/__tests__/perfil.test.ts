@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atualizarPerfilSchema } from '@/schemas/perfil';
+import { atualizarPerfilSchema } from '@/shared/schemas/perfil';
 
 describe('preferências e edição de perfil', () => {
   it('aceita nome, tema e preferências válidas', () => {

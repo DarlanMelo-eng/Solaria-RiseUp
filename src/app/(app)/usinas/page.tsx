@@ -2,18 +2,18 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { Activity, Download, Factory, Gauge, MapPin, Pencil, Plus, Search, Trash2, TriangleAlert } from 'lucide-react';
-import { Button, Card, Confirmar, ErroCarga, FiltroSegmentado, IconButton, inputCls, filtroCls, PageHeader, Skeleton, Vazio, Badge, cx } from '@/components/ui';
-import { UsinaModal } from '@/components/formularios';
-import { ResumoIndicador } from '@/components/resumo-indicador';
-import { Paginacao } from '@/components/paginacao';
-import { baixarCsv } from '@/utils/csv';
-import { useDados, useExcluirUsina, useSessao } from '@/hooks/useApi';
-import { meioDia } from '@/hooks/useAlertas';
-import { useHoje } from '@/hooks/useHoje';
-import { pode } from '@/lib/permissoes';
-import { calcularStatusLicenca, formatarCapacidade } from '@/utils/datas';
-import type { Usina } from '@/types/solar';
-import { contar } from '@/utils/texto';
+import { Button, Card, Confirmar, ErroCarga, FiltroSegmentado, IconButton, inputCls, filtroCls, PageHeader, Skeleton, Vazio, Badge, cx } from '@/frontend/components/ui';
+import { UsinaModal } from '@/frontend/components/formularios';
+import { ResumoIndicador } from '@/frontend/components/resumo-indicador';
+import { Paginacao } from '@/frontend/components/paginacao';
+import { baixarCsv } from '@/shared/utils/csv';
+import { useDados, useExcluirUsina, useSessao } from '@/frontend/hooks/useApi';
+import { meioDia } from '@/frontend/hooks/useAlertas';
+import { useHoje } from '@/frontend/hooks/useHoje';
+import { pode } from '@/shared/lib/permissoes';
+import { calcularStatusLicenca, formatarCapacidade } from '@/shared/utils/datas';
+import type { Usina } from '@/shared/types/solar';
+import { contar } from '@/shared/utils/texto';
 
 /** Ativa e inativa bem distintas: ponto verde "Em operação" ou cinza "Inativa · só consulta". */
 function SituacaoUsina({ status }: { status: Usina['status'] }) {

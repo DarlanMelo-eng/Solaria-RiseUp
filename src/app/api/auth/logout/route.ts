@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { protegerOrigem } from '@/lib/http';
-import { COOKIE_SESSAO } from '@/lib/sessao';
+import { protegerOrigem } from '@/backend/lib/http';
+import { COOKIE_SESSAO } from '@/backend/lib/sessao';
 export const runtime = 'nodejs';
 
 /**

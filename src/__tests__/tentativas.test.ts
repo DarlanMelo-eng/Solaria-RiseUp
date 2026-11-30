@@ -10,7 +10,7 @@ import { NextRequest } from 'next/server';
  * Agora: sem IP confiável conta só o e-mail; com IP confiável, o IP tem limite próprio e maior.
  */
 
-vi.mock('@/lib/email', () => ({ enviarEmail: vi.fn(async () => undefined) }));
+vi.mock('@/backend/lib/email', () => ({ enviarEmail: vi.fn(async () => undefined) }));
 
 const disponivel = Boolean(process.env.TEST_DATABASE_URL);
 const testar = disponivel ? describe : describe.skip;
@@ -36,12 +36,12 @@ function post(caminho: string, corpo: unknown, opcoes: { cookie?: string; ip?: s
 }
 
 testar('Tentativas de autenticação: sem bloqueio coletivo', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
   let orm: typeof import('drizzle-orm');
-  let tentativas: typeof import('@/lib/tentativas');
-  let criarToken: typeof import('@/lib/sessao').criarToken;
+  let tentativas: typeof import('@/backend/lib/tentativas');
+  let criarToken: typeof import('@/backend/lib/sessao').criarToken;
   let login: typeof import('@/app/api/auth/login/route').POST;
   let esqueci: typeof import('@/app/api/auth/esqueci-senha/route').POST;
   let alterar: typeof import('@/app/api/auth/alterar-senha/route').POST;
@@ -74,17 +74,17 @@ testar('Tentativas de autenticação: sem bloqueio coletivo', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
     orm = await import('drizzle-orm');
-    tentativas = await import('@/lib/tentativas');
-    ({ criarToken } = await import('@/lib/sessao'));
+    tentativas = await import('@/backend/lib/tentativas');
+    ({ criarToken } = await import('@/backend/lib/sessao'));
     ({ POST: login } = await import('@/app/api/auth/login/route'));
     ({ POST: esqueci } = await import('@/app/api/auth/esqueci-senha/route'));
     ({ POST: alterar } = await import('@/app/api/auth/alterar-senha/route'));
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
-    hash = await (await import('@/lib/senhas')).gerarHashSenha(SENHA);
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
+    hash = await (await import('@/backend/lib/senhas')).gerarHashSenha(SENHA);
     // Restos de versões antigas não podem mascarar o teste.
     await banco.delete(schema.tentativasLogin).where(orm.inArray(schema.tentativasLogin.chave, CHAVES_COMPARTILHADAS));
   });

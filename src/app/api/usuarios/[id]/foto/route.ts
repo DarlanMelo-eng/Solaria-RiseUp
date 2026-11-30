@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
-import { banco } from '@/lib/db';
-import { fotosPerfil } from '@/lib/db/schema';
-import { cabecalhosFoto } from '@/lib/foto-perfil';
-import { erro, exigir, falhou, idValido, type Contexto } from '@/lib/http';
+import { banco } from '@/backend/lib/db';
+import { fotosPerfil } from '@/backend/lib/db/schema';
+import { cabecalhosFoto } from '@/backend/lib/foto-perfil';
+import { erro, exigir, falhou, idValido, type Contexto } from '@/backend/lib/http';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

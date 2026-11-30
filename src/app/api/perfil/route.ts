@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
-import { banco } from '@/lib/db';
-import { usuarios, preferenciasUsuario } from '@/lib/db/schema';
-import { buscarPerfil } from '@/lib/consultas';
-import { registrar } from '@/lib/db/atividades';
-import { exigir, falhou, lerCorpo, erro } from '@/lib/http';
-import { atualizarPerfilSchema } from '@/schemas/perfil';
+import { banco } from '@/backend/lib/db';
+import { usuarios, preferenciasUsuario } from '@/backend/lib/db/schema';
+import { buscarPerfil } from '@/backend/lib/consultas';
+import { registrar } from '@/backend/lib/db/atividades';
+import { exigir, falhou, lerCorpo, erro } from '@/backend/lib/http';
+import { atualizarPerfilSchema } from '@/shared/schemas/perfil';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

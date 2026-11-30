@@ -1,7 +1,7 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import { ManutencoesView, type Situacao } from '@/components/manutencoes-view';
-import { PageHeader } from '@/components/ui';
+import { ManutencoesView, type Situacao } from '@/frontend/components/manutencoes-view';
+import { PageHeader } from '@/frontend/components/ui';
 
 const SITUACOES: Situacao[] = ['abertas', 'atrasadas', 'concluidas'];
 

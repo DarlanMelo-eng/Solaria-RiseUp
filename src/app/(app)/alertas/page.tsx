@@ -3,10 +3,10 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ChevronRight, CircleCheck, ClipboardCheck, Clock3, FileText, ShieldCheck, Wrench } from 'lucide-react';
-import { Badge, Card, ErroCarga, filtroCls, PageHeader, Skeleton, Vazio } from '@/components/ui';
-import { ResumoIndicador } from '@/components/resumo-indicador';
-import { useAlertas } from '@/hooks/useAlertas';
-import { resumirAlertas, ROTULO_TIPO_ALERTA, type Alerta, type TipoAlerta } from '@/utils/alertas';
+import { Badge, Card, ErroCarga, filtroCls, PageHeader, Skeleton, Vazio } from '@/frontend/components/ui';
+import { ResumoIndicador } from '@/frontend/components/resumo-indicador';
+import { useAlertas } from '@/frontend/hooks/useAlertas';
+import { resumirAlertas, ROTULO_TIPO_ALERTA, type Alerta, type TipoAlerta } from '@/shared/utils/alertas';
 
 const ICONE: Record<TipoAlerta, typeof Wrench> = { licenca: ShieldCheck, condicionante: ClipboardCheck, documento: FileText, manutencao: Wrench };
 const TIPOS = Object.keys(ROTULO_TIPO_ALERTA) as TipoAlerta[];

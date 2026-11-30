@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { COOKIE_SESSAO, lerSessao } from '@/lib/sessao';
+import { COOKIE_SESSAO, lerSessao } from '@/backend/lib/sessao';
 
-import { hostAutorizado } from '@/lib/origem';
+import { hostAutorizado } from '@/backend/lib/origem';
 
 const PUBLICAS = new Set(['/', '/login', '/esqueci-senha', '/redefinir-senha',
   '/api/auth/login', '/api/auth/esqueci-senha', '/api/auth/redefinir-senha']);

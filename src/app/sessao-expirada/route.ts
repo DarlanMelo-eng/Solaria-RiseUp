@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { COOKIE_SESSAO, lerSessao } from '@/lib/sessao';
-import { verificarUsuarioSessao } from '@/lib/usuarios';
+import { COOKIE_SESSAO, lerSessao } from '@/backend/lib/sessao';
+import { verificarUsuarioSessao } from '@/backend/lib/usuarios';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

@@ -14,7 +14,7 @@ const correio = vi.hoisted(() => ({
   falhar: false,
   enviados: [] as { para: string; assunto: string; texto: string; linkDesenvolvimento?: string }[],
 }));
-vi.mock('@/lib/email', () => ({
+vi.mock('@/backend/lib/email', () => ({
   enviarEmail: vi.fn(async (m: { para: string; assunto: string; texto: string; linkDesenvolvimento?: string }) => {
     if (correio.falhar) throw new Error('SMTP indisponível: auth failed for smtp-user (simulado)');
     correio.enviados.push(m);
@@ -23,8 +23,8 @@ vi.mock('@/lib/email', () => ({
 
 // Histórico de atividades: pode falhar sob comando, para testar a falha DEPOIS do envio.
 const historico = vi.hoisted(() => ({ falhar: false }));
-vi.mock('@/lib/db/atividades', async (importarOriginal) => {
-  const original = await importarOriginal<typeof import('@/lib/db/atividades')>();
+vi.mock('@/backend/lib/db/atividades', async (importarOriginal) => {
+  const original = await importarOriginal<typeof import('@/backend/lib/db/atividades')>();
   return {
     ...original,
     registrar: vi.fn(async (...args: Parameters<typeof original.registrar>) => {
@@ -55,12 +55,12 @@ function requisicao(caminho: string, corpo: unknown, opcoes: { cookie?: string; 
 const tokenDo = (m: { linkDesenvolvimento?: string }) => new URL(m.linkDesenvolvimento ?? '').searchParams.get('token') ?? '';
 
 testar('Convites de usuários', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
   let orm: typeof import('drizzle-orm');
-  let criarToken: typeof import('@/lib/sessao').criarToken;
-  let redefinirSenha: typeof import('@/lib/recuperacao').redefinirSenha;
+  let criarToken: typeof import('@/backend/lib/sessao').criarToken;
+  let redefinirSenha: typeof import('@/backend/lib/recuperacao').redefinirSenha;
   let criar: typeof import('@/app/api/usuarios/route').POST;
   let reenviar: typeof import('@/app/api/usuarios/convite/route').POST;
   let entregaGET: typeof import('@/app/api/usuarios/convite/route').GET;
@@ -92,15 +92,15 @@ testar('Convites de usuários', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
     orm = await import('drizzle-orm');
-    ({ criarToken } = await import('@/lib/sessao'));
-    ({ redefinirSenha } = await import('@/lib/recuperacao'));
+    ({ criarToken } = await import('@/backend/lib/sessao'));
+    ({ redefinirSenha } = await import('@/backend/lib/recuperacao'));
     ({ POST: criar } = await import('@/app/api/usuarios/route'));
     ({ POST: reenviar, GET: entregaGET } = await import('@/app/api/usuarios/convite/route'));
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
     for (const papel of ['admin', 'gestor', 'consulta'] as const) {
       const email = `convites-${papel}-${randomBytes(6).toString('hex')}@example.test`;
       const [u] = await banco.insert(schema.usuarios).values({ email, nome: `Equipe ${papel}`, papel, senhaHash: 'nao-usado' }).returning();
@@ -275,7 +275,7 @@ testar('Convites de usuários', () => {
     });
 
     it('a regra é a mesma do email.ts real: sem SMTP só registra no terminal; com SMTP tenta enviar de verdade', async () => {
-      const real = await vi.importActual<typeof import('@/lib/email')>('@/lib/email');
+      const real = await vi.importActual<typeof import('@/backend/lib/email')>('@/backend/lib/email');
       const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
       await real.enviarEmail({ para: 'x@example.test', assunto: 'teste', texto: 'teste', linkDesenvolvimento: 'http://localhost/x' });
       expect(info.mock.calls.flat().join(' ')).toMatch(/\[DEV\]/);
