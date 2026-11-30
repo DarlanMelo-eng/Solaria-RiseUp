@@ -1,4 +1,6 @@
-# Lote 19 — correções e homologação
+# Lote 19 — registro histórico de correções e homologação
+
+> Registro preservado para rastreabilidade. Os números de testes e as limitações de ambiente das seções iniciais são históricos. A validação mais recente da entrega está na seção final e em [Estado do projeto](ESTADO-DO-PROJETO.md).
 
 Base: ZIP enviado após o teste no Windows. Preservadas as cinco migrações e a compatibilidade PostgreSQL 17/18 no teste de condicionantes. Não há migração nova nem dependência nova.
 
@@ -13,7 +15,7 @@ Base: ZIP enviado após o teste no Windows. Preservadas as cinco migrações e a
 ## Instalação Windows (sem recriar banco)
 
 1. Feche todos os servidores Solaria. Extraia a nova versão em outra pasta. Copie seu `.env` LOCAL, não o envie para terceiros; nenhum `.env` real acompanha o ZIP. Não copie `.next` ou `node_modules` de outro SO. Gere novo segredo local: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` e substitua SESSION_SECRET. Rotacione credenciais compartilhadas anteriormente (incluindo as do banco) antes de publicar; ajuste URLs juntas. Preserve o banco `solaria_final` e faça backup.
-2. `npm ci`; `npm run verificar`. Esperado: 30 arquivos de teste, 371 casos (366 originais + 5), sem skips quando TEST_DATABASE_URL aponta para solaria_test separado. Não execute seed novamente se os dados já estão prontos. Nenhuma migração adicional é necessária se a 0004 já foi aplicada.
+2. `npm ci`; `npm run verificar`. Na etapa original eram esperados 30 arquivos e 371 casos; a manutenção posterior elevou a baseline para 32 arquivos e 379 casos, sem skips quando TEST_DATABASE_URL aponta para solaria_test separado. Não execute seed novamente se os dados já estão prontos. Nenhuma migração adicional é necessária se a 0004 já foi aplicada.
 3. Defina `APP_URL=http://localhost:3000` no `.env` antes de iniciar. `npm run dev -- --hostname localhost`. Acesse http://localhost:3000, faça login novamente. Com APP_URL apontando para localhost:3000, um segundo servidor forçado em 3001 deve dar 403 nas páginas/APIs. Teste em janela privada, inclusive acesso sem cookie. `127.0.0.1:3000` também é outra autoridade, salvo mudança de APP_URL.
 4. Troque foto, confira perfil/topo/lista Usuários e remova/reenvie. Um gestor/consulta não deve obter fotos pela API administrativa. Valide os convites e a revogação da sessão.
 
@@ -36,3 +38,7 @@ A execução inicial no GitHub aprovou lint, TypeScript e 370 dos 371 testes; o 
 O teste de permissão usa um papel temporário restrito quando o usuário de apoio é superusuário. A carga demonstrativa aceita somente uma URL local sem parâmetros adicionais, e as suítes de integração exigem banco descartável chamado solaria_test. Os renames de tabelas do teste de documentos são agrupados em transações; uma interrupção abrupta depois do commit ainda pode exigir a recuperação prevista no início da suíte. Não há migrações novas. O limite dos formulários JSON é 64 KiB; upload multipart permanece separado.
 
 A revisão arquitetural de escalabilidade da consulta de documentos, entrega durável de SMTP e configuração de ingress/sessão em produção permanece para homologação futura. Não foi alterada a arquitetura dessas áreas para a entrega acadêmica.
+
+## Evidência da entrega de 29/11/2026
+
+A execução [CI 46324253148](https://github.com/DarlanMelo-eng/Solaria-RiseUp/actions/runs/46324253148), associada ao commit `81e415a`, aprovou instalação, lint, TypeScript, 379 testes em 32 arquivos e build de produção. O [Pull Request 1](https://github.com/DarlanMelo-eng/Solaria-RiseUp/pull/1) foi integrado à `main` no commit `31f6f6a`. A validação manual, SMTP real, desempenho em produção e deploy continuam como etapas distintas.
