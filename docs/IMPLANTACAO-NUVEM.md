@@ -37,6 +37,27 @@ Não publique valores secretos, senhas de usuários, URLs de conexão com creden
 
 ## Segurança e operação
 
+## Criação do primeiro administrador em um banco novo
+
+Este procedimento é necessário somente em instalações novas, sem usuários cadastrados. Não se aplica ao ambiente de produção atual, que já possui um administrador ativo.
+
+O comando `npm run db:seed` cria a conta administrativa e também registros demonstrativos. Portanto, não deve ser executado diretamente no banco de produção.
+
+### Procedimento seguro
+
+1. Criar um banco PostgreSQL local temporário, separado dos ambientes de produção e de testes.
+2. Configurar um `.env` privado apontando exclusivamente para esse banco temporário, preenchendo `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NOME` e `SEED_ADMIN_SENHA` com credenciais próprias e uma senha forte.
+3. Aplicar as migrações e executar `npm run db:seed` somente nesse banco local. A aplicação produzirá o hash Argon2id da senha utilizando seu mecanismo original.
+4. Confirmar que a tabela `public.usuarios` contém exatamente um registro, correspondente ao administrador ativo.
+5. Exportar exclusivamente os dados dessa tabela, utilizando `pg_dump --data-only --table=public.usuarios --column-inserts --no-owner --no-privileges`. Não exportar as tabelas de dados demonstrativos.
+6. Confirmar que o banco de destino possui as migrações aplicadas, que sua tabela de usuários está vazia e que a conexão utiliza TLS com verificação de certificado.
+7. Antes de liberar a aplicação para acesso, importar o arquivo privado utilizando `psql`, com `ON_ERROR_STOP=1` e `--single-transaction`, mediante conexão administrativa autorizada.
+8. Confirmar a existência de um único administrador ativo, validar o login e descartar com segurança o arquivo temporário e suas credenciais.
+
+Dessa forma, somente a conta administrativa é importada para produção, sem inserir usinas, licenças, manutenções ou outros registros demonstrativos.
+
+Nunca publicar o arquivo exportado, pois ele contém informações privadas e o hash da senha. As contas adicionais deverão ser criadas pelo mecanismo de convites da aplicação.
+
 - Renovar as credenciais anteriormente compartilhadas, atualizar Vercel e arquivos privados e testar antes de revogar as antigas quando possível. Nunca compartilhe novas chaves no chat.
 - Para ambiente local, use banco separado de produção e `APP_URL=http://localhost:3000`; configure `TEST_DATABASE_URL` apenas com `solaria_test` descartável. Consulte README.
 - Proteger a branch main; exigir revisão e CI. Não alterar produção por meio de scripts de seed ou testes.
