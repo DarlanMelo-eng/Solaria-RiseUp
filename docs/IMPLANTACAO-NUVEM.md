@@ -61,11 +61,11 @@ O comando `npm run db:seed` também cria dados demonstrativos. Sua execução de
    pg_dump -h localhost -p 5432 -U solaria -d solaria_bootstrap --data-only --table=public.usuarios --column-inserts --no-owner --no-privileges --file=usuarios-admin.sql
    ```
 
-   Executar esse comando a partir do diretório privado, utilizando um usuário PostgreSQL autorizado. A senha deve ser informada de forma privada. Não exportar as tabelas demonstrativas.
-
-7. Confirmar que o banco de destino possui todas as migrações aplicadas, que a tabela de usuários está vazia e que a conexão utiliza TLS com verificação de certificado.
-8. Importar exclusivamente o arquivo `usuarios-admin.sql` usando uma conexão administrativa autorizada, configurada privadamente no cliente PostgreSQL, com `psql -X -v ON_ERROR_STOP=1 --single-transaction --file=usuarios-admin.sql`. Confirmar o destino efetivo antes da importação e manter a aplicação indisponível durante o procedimento.
-9. Validar a existência de um único administrador ativo e testar o login antes de liberar o acesso. Remover os arquivos temporários privados e descartar o banco temporário após a confirmação.
+   Executar esse comando a partir do diretório privado. O usuário `solaria` é apenas um exemplo: substitua-o pelo usuário PostgreSQL autorizado utilizado na criação do banco temporário. A senha deve ser informada de forma privada. Não exportar as tabelas demonstrativas.
+   
+8. Confirmar que o banco de destino possui todas as migrações aplicadas, que a tabela de usuários está vazia e que a conexão utiliza TLS com verificação de certificado.
+9. Importar exclusivamente o arquivo `usuarios-admin.sql` usando uma conexão administrativa autorizada, configurada privadamente no cliente PostgreSQL, com `psql -X -v ON_ERROR_STOP=1 --single-transaction --file=usuarios-admin.sql`. Confirmar o destino efetivo antes da importação e manter a aplicação indisponível durante o procedimento.
+10. Validar a existência de um único administrador ativo e testar o login antes de liberar o acesso. Remover os arquivos temporários privados e descartar o banco temporário após a confirmação.
 
 Esse procedimento utiliza a geração de hash Argon2id já existente no projeto e não insere dados demonstrativos em produção.
 
