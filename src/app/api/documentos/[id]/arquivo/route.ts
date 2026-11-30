@@ -1,10 +1,10 @@
 import type { NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
-import { banco } from '@/lib/db';
-import { documentos, documentosConteudo } from '@/lib/db/schema';
-import { conteudoIntegro } from '@/lib/armazenamento';
-import { cabecalhosDownload } from '@/lib/documentos';
-import { erro, exigir, falhou, idValido, type Contexto } from '@/lib/http';
+import { banco } from '@/backend/lib/db';
+import { documentos, documentosConteudo } from '@/backend/lib/db/schema';
+import { conteudoIntegro } from '@/backend/lib/armazenamento';
+import { cabecalhosDownload } from '@/backend/lib/documentos';
+import { erro, exigir, falhou, idValido, type Contexto } from '@/backend/lib/http';
 export const runtime = 'nodejs';
 
 /** Download autenticado, lido do PostgreSQL. Todos os perfis podem baixar. */

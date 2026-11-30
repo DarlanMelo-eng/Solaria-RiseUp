@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ordenarPorChave } from '@/utils/ordenacao';
-import { diasAte } from '@/utils/datas';
-import type { Manutencao, Prioridade } from '@/types/solar';
+import { ordenarPorChave } from '@/shared/utils/ordenacao';
+import { diasAte } from '@/shared/utils/datas';
+import type { Manutencao, Prioridade } from '@/shared/types/solar';
 
 /*
  * Lote 5: a ordenação de manutenções calculava `diasAte` dentro da comparação

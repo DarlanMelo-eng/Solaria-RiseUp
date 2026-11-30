@@ -2,8 +2,8 @@ import { validarBancoTeste } from './banco-teste';
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
-import type { Condicionante, CumprimentoCondicionante, Papel } from '@/types/solar';
-import { somarMeses, vencimentoDoCiclo } from '@/utils/periodicidade';
+import type { Condicionante, CumprimentoCondicionante, Papel } from '@/shared/types/solar';
+import { somarMeses, vencimentoDoCiclo } from '@/shared/utils/periodicidade';
 
 /*
  * Cumprimentos e periodicidade (Lote 10).
@@ -58,9 +58,9 @@ const NAO_EXISTE = '00000000-0000-4000-8000-000000000000';
 type Resposta = { condicionante: Condicionante; cumprimento: CumprimentoCondicionante };
 
 testar('API de cumprimentos', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
   let orm: typeof import('drizzle-orm');
   let colecao: typeof import('@/app/api/condicionantes/route');
   let item: typeof import('@/app/api/condicionantes/[id]/route');
@@ -115,19 +115,19 @@ testar('API de cumprimentos', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
     orm = await import('drizzle-orm');
     colecao = await import('@/app/api/condicionantes/route');
     item = await import('@/app/api/condicionantes/[id]/route');
     rota = await import('@/app/api/condicionantes/[id]/cumprimentos/route');
     rotaCancelar = await import('@/app/api/condicionantes/[id]/cumprimentos/cancelar/route');
-    const { hojeServidor } = await import('@/lib/fuso');
+    const { hojeServidor } = await import('@/backend/lib/fuso');
     hoje = hojeServidor();
     amanha = hojeServidor(new Date(Date.now() + 36 * 3600_000));
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
-    const { criarToken } = await import('@/lib/sessao');
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
+    const { criarToken } = await import('@/backend/lib/sessao');
 
     for (const papel of PAPEIS) {
       const email = `cumpr-${papel}-${randomBytes(4).toString('hex')}@example.test`;

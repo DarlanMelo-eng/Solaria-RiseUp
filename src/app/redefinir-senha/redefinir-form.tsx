@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
-import { AuthLayout } from '@/components/auth-layout';
-import { Button, Campo, inputCls } from '@/components/ui';
-import { redefinirSenhaSchema } from '@/schemas/autenticacao';
+import { AuthLayout } from '@/frontend/components/auth-layout';
+import { Button, Campo, inputCls } from '@/frontend/components/ui';
+import { redefinirSenhaSchema } from '@/shared/schemas/autenticacao';
 
 export function RedefinirSenhaForm() {
   const params = useSearchParams();

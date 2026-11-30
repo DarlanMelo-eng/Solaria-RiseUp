@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { proxy } from '@/proxy';
-import { hostAutorizado } from '@/lib/origem';
+import { hostAutorizado } from '@/backend/lib/origem';
 
 afterEach(() => vi.unstubAllEnvs());
 describe('Host canônico (Lote 19)', () => {

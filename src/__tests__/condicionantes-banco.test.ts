@@ -32,9 +32,9 @@ async function falha(promessa: Promise<unknown>, code: string, constraint?: stri
 }
 
 testar('Estrutura de condicionantes e histórico de cumprimentos', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
   let orm: typeof import('drizzle-orm');
   const criados = { usinas: [] as string[], licencas: [] as string[], usuarios: [] as string[] };
   let licencaA: string;
@@ -42,7 +42,7 @@ testar('Estrutura de condicionantes e histórico de cumprimentos', () => {
   let pessoa: string;
   let codigoRestrict: string;
 
-  type Campos = Partial<typeof import('@/lib/db/schema').condicionantes.$inferInsert>;
+  type Campos = Partial<typeof import('@/backend/lib/db/schema').condicionantes.$inferInsert>;
   /** Condicionante válida; os campos passados substituem os padrões. */
   function condicionante(campos: Campos = {}) {
     return banco.insert(schema.condicionantes).values({
@@ -51,7 +51,7 @@ testar('Estrutura de condicionantes e histórico de cumprimentos', () => {
       prazoInicial: '2027-01-31', prazo: '2027-01-31', ...campos,
     }).returning().then((linhas) => linhas[0]);
   }
-  type CamposCumprimento = Partial<typeof import('@/lib/db/schema').condicionanteCumprimentos.$inferInsert>;
+  type CamposCumprimento = Partial<typeof import('@/backend/lib/db/schema').condicionanteCumprimentos.$inferInsert>;
   function cumprimento(condicionanteId: string, campos: CamposCumprimento = {}) {
     return banco.insert(schema.condicionanteCumprimentos).values({
       condicionanteId, calendario: 1, ciclo: 0, prazoReferencia: '2027-01-31', cumpridaEm: '2027-01-30',
@@ -66,11 +66,11 @@ testar('Estrutura de condicionantes e histórico de cumprimentos', () => {
   beforeAll(async () => {
     process.env.DATABASE_URL = await validarBancoTeste();
     process.env.DATABASE_SSL = 'false';
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
     orm = await import('drizzle-orm');
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
 
     // PostgreSQL 18 mudou o SQLSTATE de violações ON DELETE RESTRICT.
     const versao = (await pool.query<{ v: number }>("SELECT current_setting('server_version_num')::int AS v")).rows[0].v;
@@ -112,14 +112,14 @@ testar('Estrutura de condicionantes e histórico de cumprimentos', () => {
 
   describe('1. Migração 0002', () => {
     it('é incremental: o journal mantém 0000 e 0001 e acrescenta só a 0002', () => {
-      const journal = JSON.parse(readFileSync(path.resolve('src/lib/db/migrations/meta/_journal.json'), 'utf8'));
+      const journal = JSON.parse(readFileSync(path.resolve('src/backend/lib/db/migrations/meta/_journal.json'), 'utf8'));
       // As três primeiras, nesta ordem; migrações posteriores (0003...) podem vir depois.
       expect(journal.entries.slice(0, 3).map((e: { tag: string }) => e.tag)).toEqual(['0000_inicial', '0001_preferencias', '0002_condicionantes']);
       expect(journal.entries[2].when).toBeGreaterThan(journal.entries[1].when);
     });
 
     it('o SQL só cria objetos novos: nada de DROP, RENAME ou ALTER de colunas existentes', () => {
-      const sqlMigracao = readFileSync(path.resolve('src/lib/db/migrations/0002_condicionantes.sql'), 'utf8');
+      const sqlMigracao = readFileSync(path.resolve('src/backend/lib/db/migrations/0002_condicionantes.sql'), 'utf8');
       expect(sqlMigracao).not.toMatch(/\bDROP\b|\bRENAME\b|ALTER COLUMN|TRUNCATE|DELETE FROM|UPDATE\s+"/i);
       const alterados = [...sqlMigracao.matchAll(/ALTER TABLE "([a-z_]+)"/g)].map((m) => m[1]);
       expect(new Set(alterados)).toEqual(new Set(['condicionantes', 'condicionante_cumprimentos']));

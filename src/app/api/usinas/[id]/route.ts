@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq, sql } from 'drizzle-orm';
-import { comAlteracao, usinaSchema } from '@/schemas/solar';
-import { banco } from '@/lib/db';
-import { licencas, manutencoes, usinas } from '@/lib/db/schema';
-import { registrar } from '@/lib/db/atividades';
-import { bloqueadoPorRelacionamento, codigoPostgres, restricaoPostgres } from '@/lib/db/erros';
-import { formatarUsina } from '@/lib/db/formatar';
-import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/lib/http';
+import { comAlteracao, usinaSchema } from '@/shared/schemas/solar';
+import { banco } from '@/backend/lib/db';
+import { licencas, manutencoes, usinas } from '@/backend/lib/db/schema';
+import { registrar } from '@/backend/lib/db/atividades';
+import { bloqueadoPorRelacionamento, codigoPostgres, restricaoPostgres } from '@/backend/lib/db/erros';
+import { formatarUsina } from '@/backend/lib/db/formatar';
+import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/backend/lib/http';
 export const runtime = 'nodejs';
 
 export async function GET(req: NextRequest, { params }: Contexto) {

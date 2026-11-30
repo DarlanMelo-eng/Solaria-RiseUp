@@ -2,9 +2,9 @@ import { validarBancoTeste } from './banco-teste';
 import { randomBytes } from 'node:crypto';
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import type { Papel } from '@/types/solar';
+import type { Papel } from '@/shared/types/solar';
 
-vi.mock('@/lib/email', () => ({ enviarEmail: vi.fn(async () => undefined) }));
+vi.mock('@/backend/lib/email', () => ({ enviarEmail: vi.fn(async () => undefined) }));
 const disponivel = Boolean(process.env.TEST_DATABASE_URL);
 const testar = disponivel ? describe : describe.skip;
 
@@ -18,16 +18,16 @@ function requisicao(caminho: string, metodo: string, cookie?: string, corpo?: un
 }
 
 testar('PostgreSQL: autenticação, tokens, permissões e rate limit', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let usuarios: typeof import('@/lib/db/schema').usuarios;
-  let resetTokens: typeof import('@/lib/db/schema').resetTokens;
-  let criarToken: typeof import('@/lib/sessao').criarToken;
-  let emitirToken: typeof import('@/lib/recuperacao').emitirToken;
-  let redefinirSenha: typeof import('@/lib/recuperacao').redefinirSenha;
-  let chavesTentativa: typeof import('@/lib/tentativas').chavesTentativa;
-  let segundosBloqueado: typeof import('@/lib/tentativas').segundosBloqueado;
-  let registrarFalhas: typeof import('@/lib/tentativas').registrarFalhas;
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let usuarios: typeof import('@/backend/lib/db/schema').usuarios;
+  let resetTokens: typeof import('@/backend/lib/db/schema').resetTokens;
+  let criarToken: typeof import('@/backend/lib/sessao').criarToken;
+  let emitirToken: typeof import('@/backend/lib/recuperacao').emitirToken;
+  let redefinirSenha: typeof import('@/backend/lib/recuperacao').redefinirSenha;
+  let chavesTentativa: typeof import('@/backend/lib/tentativas').chavesTentativa;
+  let segundosBloqueado: typeof import('@/backend/lib/tentativas').segundosBloqueado;
+  let registrarFalhas: typeof import('@/backend/lib/tentativas').registrarFalhas;
   const ids: Partial<Record<Papel, string>> = {};
   const cookies: Partial<Record<Papel, string>> = {};
   const emails: Partial<Record<Papel, string>> = {};
@@ -39,14 +39,14 @@ testar('PostgreSQL: autenticação, tokens, permissões e rate limit', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = 'http://localhost:3000';
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    ({ usuarios, resetTokens } = await import('@/lib/db/schema'));
-    ({ criarToken } = await import('@/lib/sessao'));
-    ({ emitirToken, redefinirSenha } = await import('@/lib/recuperacao'));
-    ({ chavesTentativa, segundosBloqueado, registrarFalhas } = await import('@/lib/tentativas'));
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    ({ usuarios, resetTokens } = await import('@/backend/lib/db/schema'));
+    ({ criarToken } = await import('@/backend/lib/sessao'));
+    ({ emitirToken, redefinirSenha } = await import('@/backend/lib/recuperacao'));
+    ({ chavesTentativa, segundosBloqueado, registrarFalhas } = await import('@/backend/lib/tentativas'));
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
-    const { gerarHashSenha } = await import('@/lib/senhas');
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
+    const { gerarHashSenha } = await import('@/backend/lib/senhas');
     const hash = await gerarHashSenha('SenhaOriginalSegura#123');
     for (const papel of ['admin', 'gestor', 'consulta'] as const) {
       const email = `${papel}-${randomBytes(6).toString('hex')}@example.test`;
@@ -69,15 +69,15 @@ testar('PostgreSQL: autenticação, tokens, permissões e rate limit', () => {
     const link2 = await emitirToken(recuperacao!.id);
     const token2 = new URL(link2).searchParams.get('token')!;
     const { eq } = await import('drizzle-orm');
-    const { hashToken } = await import('@/lib/recuperacao');
+    const { hashToken } = await import('@/backend/lib/recuperacao');
     await banco.update(resetTokens).set({ expiraEm: new Date(Date.now() - 1000) }).where(eq(resetTokens.tokenHash, hashToken(token2)));
     expect(await redefinirSenha(token2, 'Senhaforte#tres123')).toBe('invalido');
     expect(await redefinirSenha(randomBytes(32).toString('base64url'), 'Senhaforte#quatro123')).toBe('invalido');
   });
 
   it('redefinição de senha revoga cookie anterior', async () => {
-    const { verificarUsuarioSessao } = await import('@/lib/usuarios');
-    const { lerSessao } = await import('@/lib/sessao');
+    const { verificarUsuarioSessao } = await import('@/backend/lib/usuarios');
+    const { lerSessao } = await import('@/backend/lib/sessao');
     const sessao = await lerSessao(recuperacao!.cookie);
     expect(sessao).not.toBeNull();
     expect(await verificarUsuarioSessao(sessao!)).toBeNull();
@@ -182,7 +182,7 @@ testar('PostgreSQL: autenticação, tokens, permissões e rate limit', () => {
   it('API e layout usam as mesmas consultas de dados e perfil', async () => {
     const { GET: dadosGET } = await import('@/app/api/dados/route');
     const { GET: perfilGET, PATCH: perfilPATCH } = await import('@/app/api/perfil/route');
-    const { buscarDados, buscarPerfil } = await import('@/lib/consultas');
+    const { buscarDados, buscarPerfil } = await import('@/backend/lib/consultas');
     const dados = await dadosGET(requisicao('/api/dados', 'GET', cookies.consulta));
     expect(dados.status).toBe(200);
     expect(await dados.json()).toEqual(await buscarDados());
@@ -205,9 +205,9 @@ testar('PostgreSQL: autenticação, tokens, permissões e rate limit', () => {
       senhaAtual: 'SenhaOriginalSegura#123', novaSenha: 'SenhaNovaSegura#123', confirmacao: 'SenhaNovaSegura#123',
     }));
     expect(correta.status).toBe(200);
-    const sessaoAntiga = await (await import('@/lib/sessao')).lerSessao(cookies.admin);
-    expect(await (await import('@/lib/usuarios')).verificarUsuarioSessao(sessaoAntiga!)).toBeNull();
-    const nova = await (await import('@/lib/usuarios')).autenticar(emails.admin!, 'SenhaNovaSegura#123');
+    const sessaoAntiga = await (await import('@/backend/lib/sessao')).lerSessao(cookies.admin);
+    expect(await (await import('@/backend/lib/usuarios')).verificarUsuarioSessao(sessaoAntiga!)).toBeNull();
+    const nova = await (await import('@/backend/lib/usuarios')).autenticar(emails.admin!, 'SenhaNovaSegura#123');
     expect(nova?.papel).toBe('admin');
   });
 

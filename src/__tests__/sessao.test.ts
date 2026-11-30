@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
 import { randomBytes } from 'node:crypto';
-import { criarToken, lerSessao, validarSegredo } from '@/lib/sessao';
+import { criarToken, lerSessao, validarSegredo } from '@/backend/lib/sessao';
 
 const segredoOriginal = process.env.SESSION_SECRET;
 const s = { sub: '00000000-0000-4000-8000-000000000001', v: 3, email: 'teste@example.com', nome: 'Teste', papel: 'gestor' as const };

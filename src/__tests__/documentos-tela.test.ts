@@ -2,14 +2,14 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { detectarTipo, TAMANHO_MAXIMO_DOCUMENTO } from '@/lib/armazenamento';
-import { MIMES_DOCUMENTO, tipoDocumentoEnum } from '@/lib/db/schema';
-import { ApiError, api, atualizarCacheDocumentos, baixarDocumento } from '@/hooks/useApi';
-import { DocumentosView } from '@/components/documentos-view';
-import type { Condicionante, DadosOperacionais, Documento, Licenca, Papel, Sessao, Usina } from '@/types/solar';
+import { detectarTipo, TAMANHO_MAXIMO_DOCUMENTO } from '@/backend/lib/armazenamento';
+import { MIMES_DOCUMENTO, tipoDocumentoEnum } from '@/backend/lib/db/schema';
+import { ApiError, api, atualizarCacheDocumentos, baixarDocumento } from '@/frontend/hooks/useApi';
+import { DocumentosView } from '@/frontend/components/documentos-view';
+import type { Condicionante, DadosOperacionais, Documento, Licenca, Papel, Sessao, Usina } from '@/shared/types/solar';
 import {
   criarConferenciaArquivo, detectarFormato, ERRO_LEITURA_ARQUIVO, filtrarDocumentos, formatarTamanho, situacaoValidade, vinculoInicial, type FiltrosDocumento, ROTULO_FORMATO, sugerirTitulo, TAMANHO_MAXIMO_ARQUIVO, TIPOS_DOCUMENTO, validarArquivo,
-} from '@/utils/documentos';
+} from '@/shared/utils/documentos';
 
 /*
  * Interface de documentos (Lote 15), sem banco: regras do navegador alinhadas às do servidor,

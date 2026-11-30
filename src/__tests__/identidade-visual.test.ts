@@ -3,9 +3,9 @@ import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { enviarComProgresso, ApiError } from '@/hooks/useApi';
-import { Avatar } from '@/components/avatar';
-import { FiltroSegmentado } from '@/components/ui';
+import { enviarComProgresso, ApiError } from '@/frontend/hooks/useApi';
+import { Avatar } from '@/frontend/components/avatar';
+import { FiltroSegmentado } from '@/frontend/components/ui';
 import PaginaInicial from '@/app/page';
 
 /*

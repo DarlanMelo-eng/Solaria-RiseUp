@@ -1,20 +1,20 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { banco } from '@/lib/db';
-import { usuarios } from '@/lib/db/schema';
-import { registrar } from '@/lib/db/atividades';
-import { erro, exigir, falhou, lerCorpo } from '@/lib/http';
-import { IP_DESCONHECIDO } from '@/lib/ip';
-import { emitirToken, enviarLinkRecuperacao } from '@/lib/recuperacao';
-import { chavesTentativa, registrarFalhas, segundosBloqueado } from '@/lib/tentativas';
+import { banco } from '@/backend/lib/db';
+import { usuarios } from '@/backend/lib/db/schema';
+import { registrar } from '@/backend/lib/db/atividades';
+import { erro, exigir, falhou, lerCorpo } from '@/backend/lib/http';
+import { IP_DESCONHECIDO } from '@/backend/lib/ip';
+import { emitirToken, enviarLinkRecuperacao } from '@/backend/lib/recuperacao';
+import { chavesTentativa, registrarFalhas, segundosBloqueado } from '@/backend/lib/tentativas';
 export const runtime = 'nodejs';
 
 const reenviarConviteSchema = z.object({ id: z.uuid() });
 
 type ModoEntrega = 'email' | 'terminal';
 /**
- * Como o convite chega à pessoa. Mesma regra de src/lib/email.ts (um teste garante que continuam iguais):
+ * Como o convite chega à pessoa. Mesma regra de src/backend/lib/email.ts (um teste garante que continuam iguais):
  * sem SMTP_HOST/SMTP_FROM fora de produção, NENHUM e-mail sai e o link só aparece no terminal do servidor.
  * Em produção, sem SMTP o envio falha (503), então o modo é sempre "email".
  */

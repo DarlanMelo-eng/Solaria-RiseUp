@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
-import { comAlteracao, licencaSchema } from '@/schemas/solar';
-import { banco } from '@/lib/db';
-import { licencas, usinas } from '@/lib/db/schema';
-import { registrar } from '@/lib/db/atividades';
-import { bloqueadoPorRelacionamento, restricaoPostgres, codigoPostgres } from '@/lib/db/erros';
-import { formatarLicenca } from '@/lib/db/formatar';
-import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/lib/http';
+import { comAlteracao, licencaSchema } from '@/shared/schemas/solar';
+import { banco } from '@/backend/lib/db';
+import { licencas, usinas } from '@/backend/lib/db/schema';
+import { registrar } from '@/backend/lib/db/atividades';
+import { bloqueadoPorRelacionamento, restricaoPostgres, codigoPostgres } from '@/backend/lib/db/erros';
+import { formatarLicenca } from '@/backend/lib/db/formatar';
+import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/backend/lib/http';
 export const runtime = 'nodejs';
 // PATCH {}: antes respondia 500 (`set({})` sem colunas); agora 422 sem alterar nem registrar nada.
 const parcial = comAlteracao(licencaSchema.omit({ usinaId: true }).partial());

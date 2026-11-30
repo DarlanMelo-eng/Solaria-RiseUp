@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { usinaSchema } from '@/schemas/solar';
-import { banco } from '@/lib/db';
-import { usinas } from '@/lib/db/schema';
-import { registrar } from '@/lib/db/atividades';
-import { codigoPostgres } from '@/lib/db/erros';
-import { formatarUsina } from '@/lib/db/formatar';
-import { erro, exigir, falhou, lerCorpo } from '@/lib/http';
+import { usinaSchema } from '@/shared/schemas/solar';
+import { banco } from '@/backend/lib/db';
+import { usinas } from '@/backend/lib/db/schema';
+import { registrar } from '@/backend/lib/db/atividades';
+import { codigoPostgres } from '@/backend/lib/db/erros';
+import { formatarUsina } from '@/backend/lib/db/formatar';
+import { erro, exigir, falhou, lerCorpo } from '@/backend/lib/http';
 export const runtime = 'nodejs';
 
 export async function GET(req: NextRequest) {

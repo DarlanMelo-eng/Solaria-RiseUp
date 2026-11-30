@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { loginSchema } from '@/schemas/solar';
-import { erro, lerCorpo, protegerOrigem } from '@/lib/http';
-import { COOKIE_SESSAO, DURACAO_SESSAO_SEG, criarToken } from '@/lib/sessao';
-import { autenticar } from '@/lib/usuarios';
-import { banco } from '@/lib/db';
-import { registrar } from '@/lib/db/atividades';
-import { obterIp } from '@/lib/ip';
-import { chavesTentativa, limparFalhas, limparTentativasAntigas, registrarFalhas, segundosBloqueado } from '@/lib/tentativas';
+import { loginSchema } from '@/shared/schemas/solar';
+import { erro, lerCorpo, protegerOrigem } from '@/backend/lib/http';
+import { COOKIE_SESSAO, DURACAO_SESSAO_SEG, criarToken } from '@/backend/lib/sessao';
+import { autenticar } from '@/backend/lib/usuarios';
+import { banco } from '@/backend/lib/db';
+import { registrar } from '@/backend/lib/db/atividades';
+import { obterIp } from '@/backend/lib/ip';
+import { chavesTentativa, limparFalhas, limparTentativasAntigas, registrarFalhas, segundosBloqueado } from '@/backend/lib/tentativas';
 export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {

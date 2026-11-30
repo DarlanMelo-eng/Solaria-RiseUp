@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
-import { COOKIE_SESSAO, lerSessao } from '@/lib/sessao';
-import { verificarUsuarioSessao } from '@/lib/usuarios';
+import { COOKIE_SESSAO, lerSessao } from '@/backend/lib/sessao';
+import { verificarUsuarioSessao } from '@/backend/lib/usuarios';
 import { UsuariosClient } from './usuarios-client';
 
 export default async function PaginaUsuarios() {

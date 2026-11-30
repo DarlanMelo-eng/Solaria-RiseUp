@@ -1,7 +1,7 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import { CondicionantesView, SITUACOES_FILTRO, type FiltroSituacao } from '@/components/condicionantes-view';
-import { PageHeader } from '@/components/ui';
+import { CondicionantesView, SITUACOES_FILTRO, type FiltroSituacao } from '@/frontend/components/condicionantes-view';
+import { PageHeader } from '@/frontend/components/ui';
 
 export default function PaginaCondicionantes() {
   const parametros = useSearchParams();

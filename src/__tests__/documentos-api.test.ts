@@ -2,8 +2,8 @@ import { validarBancoTeste } from './banco-teste';
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
-import { calcularSha256, TAMANHO_MAXIMO_DOCUMENTO } from '@/lib/armazenamento';
-import type { Documento, Papel } from '@/types/solar';
+import { calcularSha256, TAMANHO_MAXIMO_DOCUMENTO } from '@/backend/lib/armazenamento';
+import type { Documento, Papel } from '@/shared/types/solar';
 
 /*
  * API de documentos (Lote 14): envio multipart, listagem, metadados, edição, exclusão e download,
@@ -11,7 +11,7 @@ import type { Documento, Papel } from '@/types/solar';
  * integridade (SHA-256) e cabeçalhos seguros. Também a exclusão de usina, licença e condicionante
  * com documentos (409, não 500), inclusive num banco sem a 0003. Roda só no banco de TESTE (TEST_DATABASE_URL).
  *
- * ATENÇÃO: nada que importe '@/lib/db' (rotas, '@/lib/http', '@/lib/documentos') pode ser importado
+ * ATENÇÃO: nada que importe '@/backend/lib/db' (rotas, '@/backend/lib/http', '@/backend/lib/documentos') pode ser importado
  * no topo do arquivo: o pool seria criado com o DATABASE_URL do .env (o banco principal) antes de
  * o beforeAll trocá-lo. Tudo isso é importado dentro do beforeAll, e o pool é conferido antes de migrar.
  */
@@ -67,9 +67,9 @@ function fluxoInfinito() {
 }
 
 testar('API de documentos', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
   let orm: typeof import('drizzle-orm');
   let colecao: typeof import('@/app/api/documentos/route');
   let item: typeof import('@/app/api/documentos/[id]/route');
@@ -77,7 +77,7 @@ testar('API de documentos', () => {
   let usinaRota: typeof import('@/app/api/usinas/[id]/route');
   let licencaRota: typeof import('@/app/api/licencas/[id]/route');
   let condicionanteRota: typeof import('@/app/api/condicionantes/[id]/route');
-  let contentDisposition: typeof import('@/lib/documentos').contentDisposition;
+  let contentDisposition: typeof import('@/backend/lib/documentos').contentDisposition;
   const cookies = {} as Record<Papel, string>;
   const nomes = {} as Record<Papel, string>;
   const ids = { usuarios: [] as string[], usinas: [] as string[] };
@@ -141,8 +141,8 @@ testar('API de documentos', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
     orm = await import('drizzle-orm');
     colecao = await import('@/app/api/documentos/route');
     item = await import('@/app/api/documentos/[id]/route');
@@ -150,17 +150,17 @@ testar('API de documentos', () => {
     usinaRota = await import('@/app/api/usinas/[id]/route');
     licencaRota = await import('@/app/api/licencas/[id]/route');
     condicionanteRota = await import('@/app/api/condicionantes/[id]/route');
-    ({ contentDisposition } = await import('@/lib/documentos'));
+    ({ contentDisposition } = await import('@/backend/lib/documentos'));
     // Trava de segurança: se algum import tivesse criado o pool antes, ele apontaria para o banco principal.
     expect(pool.options.connectionString).toBe(process.env.TEST_DATABASE_URL);
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
     // Se uma execução anterior caiu no meio do teste de regressão, devolve os nomes das tabelas.
     for (const [de, para] of [['zz_lote14_documentos', 'documentos'], ['zz_lote14_conteudo', 'documentos_conteudo']]) {
       const [{ existe }] = (await banco.execute<{ existe: boolean }>(orm.sql`SELECT to_regclass(${'public.' + de}) IS NOT NULL AS existe`)).rows;
       if (existe) await banco.execute(orm.sql.raw(`ALTER TABLE "${de}" RENAME TO "${para}"`));
     }
-    const { criarToken } = await import('@/lib/sessao');
+    const { criarToken } = await import('@/backend/lib/sessao');
 
     for (const papel of PAPEIS) {
       const email = `doc-api-${papel}-${randomBytes(4).toString('hex')}@example.test`;

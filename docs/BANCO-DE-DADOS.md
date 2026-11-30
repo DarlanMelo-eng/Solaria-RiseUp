@@ -1,6 +1,6 @@
 # Banco de dados — modelos e referência física
 
-Base documental: `src/lib/db/schema.ts` da entrega integrada em 29/11/2026 (commit `31f6f6a`). PostgreSQL + Drizzle ORM. São 13 tabelas da aplicação, sem contar tabelas internas do PostgreSQL e controle de migrações do Drizzle. Este documento não contém registros reais.
+Base documental: schema da entrega integrada em 29/11/2026 (commit `31f6f6a`), agora localizado em `src/backend/lib/db/schema.ts`. PostgreSQL + Drizzle ORM. São 13 tabelas da aplicação, sem contar tabelas internas do PostgreSQL e controle de migrações do Drizzle. Este documento não contém registros reais.
 
 ## 1. Modelo conceitual — domínio
 
@@ -90,4 +90,4 @@ erDiagram
 
 ### Fonte física executável
 
-O modelo físico completo (DDL, nulabilidade, defaults, índices, checks e triggers) está no [schema TypeScript](../src/lib/db/schema.ts) e nas [migrações SQL](../src/lib/db/migrations/). O quadro é uma referência resumida, não um substituto da DDL. A migração `0004_foto_perfil.sql` acrescenta a tabela de fotos. Para criar uma instância, siga o README e aplique as migrações na ordem registrada pelo Drizzle, nunca execute SQL de reversão no banco de entrega.
+O modelo físico completo (DDL, nulabilidade, defaults, índices, checks e triggers) está no [schema TypeScript](../src/backend/lib/db/schema.ts) e nas [migrações SQL](../src/backend/lib/db/migrations/). O quadro é uma referência resumida, não um substituto da DDL. A migração `0004_foto_perfil.sql` acrescenta a tabela de fotos. Para criar uma instância, siga o README e aplique as migrações na ordem registrada pelo Drizzle, nunca execute SQL de reversão no banco de entrega.

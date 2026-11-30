@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alterarSenhaSchema } from '@/schemas/autenticacao';
+import { alterarSenhaSchema } from '@/shared/schemas/autenticacao';
 
 describe('política de alteração autenticada de senha', () => {
   it('exige a senha atual', () => {

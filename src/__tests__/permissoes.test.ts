@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { pode, type Permissao } from '@/lib/permissoes';
-import type { Papel } from '@/types/solar';
+import { pode, type Permissao } from '@/shared/lib/permissoes';
+import type { Papel } from '@/shared/types/solar';
 
 const papeis: Papel[] = ['admin', 'gestor', 'consulta'];
 const permissoes: Permissao[] = ['escrever', 'excluir', 'excluir_usina', 'gerir_usuarios'];

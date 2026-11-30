@@ -27,8 +27,8 @@ if (comandoQueAltera) {
 }
 
 export default defineConfig({
-  schema: './src/lib/db/schema.ts',
-  out: './src/lib/db/migrations',
+  schema: './src/backend/lib/db/schema.ts',
+  out: './src/backend/lib/db/migrations',
   dialect: 'postgresql',
   dbCredentials: { url },
   strict: true,

@@ -1,15 +1,15 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
-import { Shell } from '@/components/shell';
-import { HojeInicial } from '@/hooks/useHoje';
-import { hojeServidor } from '@/lib/fuso';
-import { buscarDados, buscarPerfil } from '@/lib/consultas';
-import { banco } from '@/lib/db';
-import { buscarDocumentos } from '@/lib/documentos';
-import { COOKIE_SESSAO, lerSessao } from '@/lib/sessao';
-import { verificarUsuarioSessao } from '@/lib/usuarios';
-import type { Sessao } from '@/types/solar';
+import { Shell } from '@/frontend/components/shell';
+import { HojeInicial } from '@/frontend/hooks/useHoje';
+import { hojeServidor } from '@/backend/lib/fuso';
+import { buscarDados, buscarPerfil } from '@/backend/lib/consultas';
+import { banco } from '@/backend/lib/db';
+import { buscarDocumentos } from '@/backend/lib/documentos';
+import { COOKIE_SESSAO, lerSessao } from '@/backend/lib/sessao';
+import { verificarUsuarioSessao } from '@/backend/lib/usuarios';
+import type { Sessao } from '@/shared/types/solar';
 
 /**
  * Confere a sessão e já busca no servidor o que toda tela usa (perfil e dados).

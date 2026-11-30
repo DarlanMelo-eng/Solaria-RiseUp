@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_SERVER, PHASE_DEVELOPMENT_SERVER } from 'next/constants';
-import { segredoSessaoValido } from './src/lib/segredo-sessao';
+import { segredoSessaoValido } from './src/backend/lib/segredo-sessao';
 
 /**
  * Confere as variáveis obrigatórias só quando o servidor de produção sobe (`npm start`).

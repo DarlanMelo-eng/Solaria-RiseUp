@@ -14,8 +14,8 @@ import { NextRequest } from 'next/server';
 
 // Permite simular o PostgreSQL fora do ar na conferência de sessão.
 const controle = vi.hoisted(() => ({ falharBanco: false }));
-vi.mock('@/lib/usuarios', async (importarOriginal) => {
-  const original = await importarOriginal<typeof import('@/lib/usuarios')>();
+vi.mock('@/backend/lib/usuarios', async (importarOriginal) => {
+  const original = await importarOriginal<typeof import('@/backend/lib/usuarios')>();
   return {
     ...original,
     verificarUsuarioSessao: vi.fn(async (sessao: Parameters<typeof original.verificarUsuarioSessao>[0]) => {
@@ -52,13 +52,13 @@ function esperaCookieApagado(r: Response) {
 }
 
 testar('Logout', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let usuarios: typeof import('@/lib/db/schema').usuarios;
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let usuarios: typeof import('@/backend/lib/db/schema').usuarios;
   let orm: typeof import('drizzle-orm');
-  let criarToken: typeof import('@/lib/sessao').criarToken;
-  let lerSessao: typeof import('@/lib/sessao').lerSessao;
-  let verificar: typeof import('@/lib/usuarios').verificarUsuarioSessao;
+  let criarToken: typeof import('@/backend/lib/sessao').criarToken;
+  let lerSessao: typeof import('@/backend/lib/sessao').lerSessao;
+  let verificar: typeof import('@/backend/lib/usuarios').verificarUsuarioSessao;
   let POST: typeof import('@/app/api/auth/logout/route').POST;
   let proxy: typeof import('@/proxy').proxy;
   const ids: string[] = [];
@@ -75,15 +75,15 @@ testar('Logout', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    ({ usuarios } = await import('@/lib/db/schema'));
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    ({ usuarios } = await import('@/backend/lib/db/schema'));
     orm = await import('drizzle-orm');
-    ({ criarToken, lerSessao } = await import('@/lib/sessao'));
-    ({ verificarUsuarioSessao: verificar } = await import('@/lib/usuarios'));
+    ({ criarToken, lerSessao } = await import('@/backend/lib/sessao'));
+    ({ verificarUsuarioSessao: verificar } = await import('@/backend/lib/usuarios'));
     ({ POST } = await import('@/app/api/auth/logout/route'));
     ({ proxy } = await import('@/proxy'));
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
   });
   afterEach(() => {
     controle.falharBanco = false;

@@ -4,11 +4,11 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
-import { Tabela, type ColumnDef } from '@/components/tabela';
-import type { Condicionante, Papel } from '@/types/solar';
+import { Tabela, type ColumnDef } from '@/frontend/components/tabela';
+import type { Condicionante, Papel } from '@/shared/types/solar';
 import {
   ROTULO_CATEGORIA, ROTULO_PERIODICIDADE, ROTULO_SITUACAO, ROTULO_STATUS_CONDICIONANTE, situacaoCondicionante,
-} from '@/utils/periodicidade';
+} from '@/shared/utils/periodicidade';
 
 /*
  * Lote 11: condicionantes nos dados centrais (/api/dados), situação para a interface e o
@@ -93,12 +93,12 @@ const testar = disponivel ? describe : describe.skip;
 const ORIGEM = 'http://localhost:3000';
 
 testar('Condicionantes no /api/dados', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
   let orm: typeof import('drizzle-orm');
   let dadosGET: typeof import('@/app/api/dados/route').GET;
-  let buscarDados: typeof import('@/lib/consultas').buscarDados;
+  let buscarDados: typeof import('@/backend/lib/consultas').buscarDados;
   let colecao: typeof import('@/app/api/condicionantes/route');
   let item: typeof import('@/app/api/condicionantes/[id]/route');
   let cumprimentos: typeof import('@/app/api/condicionantes/[id]/cumprimentos/route');
@@ -116,7 +116,7 @@ testar('Condicionantes no /api/dados', () => {
   const dados = async (papel: Papel = 'consulta') => {
     const r = await dadosGET(requisicao('/api/dados', 'GET', papel));
     expect(r.status).toBe(200);
-    return r.json() as Promise<import('@/types/solar').DadosOperacionais>;
+    return r.json() as Promise<import('@/shared/types/solar').DadosOperacionais>;
   };
   async function nova(campos: Record<string, unknown>): Promise<Condicionante> {
     const r = await colecao.POST(requisicao('/api/condicionantes', 'POST', 'admin', {
@@ -132,17 +132,17 @@ testar('Condicionantes no /api/dados', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
     orm = await import('drizzle-orm');
     ({ GET: dadosGET } = await import('@/app/api/dados/route'));
-    ({ buscarDados } = await import('@/lib/consultas'));
+    ({ buscarDados } = await import('@/backend/lib/consultas'));
     colecao = await import('@/app/api/condicionantes/route');
     item = await import('@/app/api/condicionantes/[id]/route');
     cumprimentos = await import('@/app/api/condicionantes/[id]/cumprimentos/route');
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
-    const { criarToken } = await import('@/lib/sessao');
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
+    const { criarToken } = await import('@/backend/lib/sessao');
     for (const papel of ['admin', 'consulta'] as const) {
       const email = `dados-${papel}-${randomBytes(4).toString('hex')}@example.test`;
       const [u] = await banco.insert(schema.usuarios).values({ email, nome: `Pessoa ${papel}`, papel, senhaHash: 'nao-usado' }).returning();

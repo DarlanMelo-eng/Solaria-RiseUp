@@ -1,15 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
-import { cumprimentoSchema } from '@/schemas/solar';
-import { banco } from '@/lib/db';
-import { condicionanteCumprimentos, condicionantes } from '@/lib/db/schema';
-import { registrar } from '@/lib/db/atividades';
-import { buscarCumprimentos, travarCondicionante } from '@/lib/db/condicionantes';
-import { codigoPostgres } from '@/lib/db/erros';
-import { formatarCondicionante } from '@/lib/db/formatar';
-import { hojeServidor } from '@/lib/fuso';
-import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/lib/http';
-import { vencimentoDoCiclo } from '@/utils/periodicidade';
+import { cumprimentoSchema } from '@/shared/schemas/solar';
+import { banco } from '@/backend/lib/db';
+import { condicionanteCumprimentos, condicionantes } from '@/backend/lib/db/schema';
+import { registrar } from '@/backend/lib/db/atividades';
+import { buscarCumprimentos, travarCondicionante } from '@/backend/lib/db/condicionantes';
+import { codigoPostgres } from '@/backend/lib/db/erros';
+import { formatarCondicionante } from '@/backend/lib/db/formatar';
+import { hojeServidor } from '@/backend/lib/fuso';
+import { erro, exigir, falhou, idValido, lerCorpo, type Contexto } from '@/backend/lib/http';
+import { vencimentoDoCiclo } from '@/shared/utils/periodicidade';
 export const runtime = 'nodejs';
 
 const JA_CUMPRIDO = 'Este vencimento já foi cumprido ou foi alterado. Recarregue a condicionante e confira o próximo vencimento.';

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { exigir, falhou } from '@/lib/http';
+import { exigir, falhou } from '@/backend/lib/http';
 export const runtime = 'nodejs';
 export async function GET(req: NextRequest) {
   const s = await exigir(req);

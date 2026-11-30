@@ -3,20 +3,20 @@ import Link from 'next/link';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Lock, MapPin, Pencil } from 'lucide-react';
-import { BadgeUsina, Button, Card, ErroCarga, PageHeader, Skeleton, Vazio, cx } from '@/components/ui';
-import { UsinaModal } from '@/components/formularios';
-import { CondicionantesView } from '@/components/condicionantes-view';
-import { DocumentosView } from '@/components/documentos-view';
-import { LicencasView } from '@/components/licencas-view';
-import { ManutencoesView } from '@/components/manutencoes-view';
-import { useDados, useSessao } from '@/hooks/useApi';
-import { meioDia } from '@/hooks/useAlertas';
-import { useHoje } from '@/hooks/useHoje';
-import { useAlertas } from '@/hooks/useAlertas';
-import { pode } from '@/lib/permissoes';
-import { calcularStatusLicenca, formatarCapacidade, manutencaoAtrasada } from '@/utils/datas';
+import { BadgeUsina, Button, Card, ErroCarga, PageHeader, Skeleton, Vazio, cx } from '@/frontend/components/ui';
+import { UsinaModal } from '@/frontend/components/formularios';
+import { CondicionantesView } from '@/frontend/components/condicionantes-view';
+import { DocumentosView } from '@/frontend/components/documentos-view';
+import { LicencasView } from '@/frontend/components/licencas-view';
+import { ManutencoesView } from '@/frontend/components/manutencoes-view';
+import { useDados, useSessao } from '@/frontend/hooks/useApi';
+import { meioDia } from '@/frontend/hooks/useAlertas';
+import { useHoje } from '@/frontend/hooks/useHoje';
+import { useAlertas } from '@/frontend/hooks/useAlertas';
+import { pode } from '@/shared/lib/permissoes';
+import { calcularStatusLicenca, formatarCapacidade, manutencaoAtrasada } from '@/shared/utils/datas';
 import { Link2 } from 'lucide-react';
-import { contar } from '@/utils/texto';
+import { contar } from '@/shared/utils/texto';
 
 const ABAS = [
   { id: 'visao', rotulo: 'Visão geral' },

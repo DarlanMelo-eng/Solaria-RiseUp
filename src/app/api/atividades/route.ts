@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { desc } from 'drizzle-orm';
-import { banco } from '@/lib/db';
-import { atividades } from '@/lib/db/schema';
-import { formatarAtividade } from '@/lib/db/formatar';
-import { exigir, falhou } from '@/lib/http';
+import { banco } from '@/backend/lib/db';
+import { atividades } from '@/backend/lib/db/schema';
+import { formatarAtividade } from '@/backend/lib/db/formatar';
+import { exigir, falhou } from '@/backend/lib/http';
 export const runtime = 'nodejs';
 export async function GET(req: NextRequest) {
   const sessao = await exigir(req);

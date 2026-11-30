@@ -1,8 +1,8 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import { DocumentosView } from '@/components/documentos-view';
-import { PageHeader } from '@/components/ui';
-import { FILTROS_VALIDADE } from '@/utils/documentos';
+import { DocumentosView } from '@/frontend/components/documentos-view';
+import { PageHeader } from '@/frontend/components/ui';
+import { FILTROS_VALIDADE } from '@/shared/utils/documentos';
 
 export default function PaginaDocumentos() {
   const parametros = useSearchParams();

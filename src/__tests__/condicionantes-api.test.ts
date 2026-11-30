@@ -2,7 +2,7 @@ import { validarBancoTeste } from './banco-teste';
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
-import type { Papel } from '@/types/solar';
+import type { Papel } from '@/shared/types/solar';
 
 /*
  * CRUD REST de condicionantes (Lote 9): GET, POST, PATCH e DELETE, com permissões, usina inativa,
@@ -18,9 +18,9 @@ const PAPEIS = ['admin', 'gestor', 'consulta'] as const;
 const NAO_EXISTE = '00000000-0000-4000-8000-000000000000';
 
 testar('API de condicionantes', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
   let orm: typeof import('drizzle-orm');
   let colecao: typeof import('@/app/api/condicionantes/route');
   let item: typeof import('@/app/api/condicionantes/[id]/route');
@@ -60,7 +60,7 @@ testar('API de condicionantes', () => {
   async function nova(campos: Record<string, unknown> = {}) {
     const r = await criar('admin', valida(campos));
     expect(r.status).toBe(201);
-    return r.json() as Promise<import('@/types/solar').Condicionante>;
+    return r.json() as Promise<import('@/shared/types/solar').Condicionante>;
   }
   const noBanco = async (id: string) =>
     (await banco.select().from(schema.condicionantes).where(orm.eq(schema.condicionantes.id, id)))[0];
@@ -72,15 +72,15 @@ testar('API de condicionantes', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
     orm = await import('drizzle-orm');
     colecao = await import('@/app/api/condicionantes/route');
     item = await import('@/app/api/condicionantes/[id]/route');
     licencaRota = await import('@/app/api/licencas/[id]/route');
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
-    const { criarToken } = await import('@/lib/sessao');
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
+    const { criarToken } = await import('@/backend/lib/sessao');
 
     for (const papel of PAPEIS) {
       const email = `cond-api-${papel}-${randomBytes(4).toString('hex')}@example.test`;
@@ -388,7 +388,7 @@ testar('API de condicionantes', () => {
     });
 
     it('o banco recusa com 23503 até o PostgreSQL 17 e 23001 a partir do 18: as rotas tratam os dois', async () => {
-      const { bloqueadoPorRelacionamento, codigoPostgres } = await import('@/lib/db/erros');
+      const { bloqueadoPorRelacionamento, codigoPostgres } = await import('@/backend/lib/db/erros');
       const c = await nova();
       const versao = (await pool.query<{ v: number }>("SELECT current_setting('server_version_num')::int AS v")).rows[0].v;
       expect(versao).toBeGreaterThan(120000);

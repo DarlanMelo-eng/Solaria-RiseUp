@@ -7,16 +7,16 @@ import { NextRequest } from 'next/server';
  * Pendência M1 (encerramento): PATCH com corpo vazio (ou só com campos desconhecidos) em usinas,
  * licenças e manutenções. Antes: usinas e licenças respondiam 500 (o Drizzle recusa `set({})`) e
  * manutenções gravava "Editou" no histórico sem mudar nada. Agora: 422, nada gravado.
- * Banco de TESTE apenas; nada que importe '@/lib/db' no topo (ver documentos-api.test.ts).
+ * Banco de TESTE apenas; nada que importe '@/backend/lib/db' no topo (ver documentos-api.test.ts).
  */
 const disponivel = Boolean(process.env.TEST_DATABASE_URL);
 const testar = disponivel ? describe : describe.skip;
 const ORIGEM = 'http://localhost:3000';
 
 testar('PATCH vazio', () => {
-  let pool: typeof import('@/lib/db').pool;
-  let banco: typeof import('@/lib/db').banco;
-  let schema: typeof import('@/lib/db/schema');
+  let pool: typeof import('@/backend/lib/db').pool;
+  let banco: typeof import('@/backend/lib/db').banco;
+  let schema: typeof import('@/backend/lib/db/schema');
   let orm: typeof import('drizzle-orm');
   let cookie = '';
   const ids = { usuario: '', usina: '', licenca: '', manutencao: '' };
@@ -33,13 +33,13 @@ testar('PATCH vazio', () => {
     process.env.DATABASE_SSL = 'false';
     process.env.APP_URL = ORIGEM;
     process.env.SESSION_SECRET = randomBytes(32).toString('base64');
-    ({ pool, banco } = await import('@/lib/db'));
-    schema = await import('@/lib/db/schema');
+    ({ pool, banco } = await import('@/backend/lib/db'));
+    schema = await import('@/backend/lib/db/schema');
     orm = await import('drizzle-orm');
     expect(pool.options.connectionString).toBe(process.env.TEST_DATABASE_URL);
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    await migrate(banco, { migrationsFolder: './src/lib/db/migrations' });
-    const { criarToken } = await import('@/lib/sessao');
+    await migrate(banco, { migrationsFolder: './src/backend/lib/db/migrations' });
+    const { criarToken } = await import('@/backend/lib/sessao');
     const sufixo = randomBytes(4).toString('hex');
     const email = `patch-${sufixo}@example.test`;
     const [u] = await banco.insert(schema.usuarios).values({ email, nome: 'Pessoa patch', papel: 'admin', senhaHash: 'nao-usado' }).returning();

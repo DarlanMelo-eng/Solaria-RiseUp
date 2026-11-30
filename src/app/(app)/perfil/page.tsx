@@ -1,13 +1,13 @@
 'use client';
 import { useState, type FormEvent } from 'react';
 import { Check, MonitorSmartphone, Moon, Palette, PanelLeft, ShieldCheck, Sun, UserRound } from 'lucide-react';
-import { COR_AVATAR } from '@/lib/avatar';
-import { Button, Card, ErroCarga, inputCls, PageHeader, Skeleton } from '@/components/ui';
-import { useAtualizarPerfil, usePerfil } from '@/hooks/useApi';
-import { ROTULO_PAPEL } from '@/lib/permissoes';
-import type { CorAvatar, MenuModo, Perfil, Tema } from '@/schemas/perfil';
-import { AlterarSenha } from '@/components/alterar-senha';
-import { SecaoFotoPerfil } from '@/components/foto-perfil';
+import { COR_AVATAR } from '@/shared/lib/avatar';
+import { Button, Card, ErroCarga, inputCls, PageHeader, Skeleton } from '@/frontend/components/ui';
+import { useAtualizarPerfil, usePerfil } from '@/frontend/hooks/useApi';
+import { ROTULO_PAPEL } from '@/shared/lib/permissoes';
+import type { CorAvatar, MenuModo, Perfil, Tema } from '@/shared/schemas/perfil';
+import { AlterarSenha } from '@/frontend/components/alterar-senha';
+import { SecaoFotoPerfil } from '@/frontend/components/foto-perfil';
 
 const CORES: { valor: CorAvatar; titulo: string }[] = [
   { valor: 'ambar', titulo: 'Âmbar' }, { valor: 'azul', titulo: 'Azul' },
