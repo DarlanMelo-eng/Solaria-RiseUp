@@ -1,29 +1,32 @@
-# Estado do projeto para revisão acadêmica — 24/11/2026
+# Estado do projeto — entrega acadêmica
 
-Este repositório é o **Solaria Management**, versão de desenvolvimento até o **Lote 13**. O código foi extraído de uma cópia local e limpo para compartilhamento, sem arquivos `.env` privados nem `node_modules`.
+**Solaria Management 2.0.0 · Squad 2 — Residência Tecnológica Motiron Technologies**
 
-## O que existe no código
+Referência: 29/11/2026. O código da entrega foi integrado à `main` pelo [Pull Request #1](https://github.com/DarlanMelo-eng/Solaria-RiseUp/pull/1), no commit `31f6f6a`.
 
-- Next.js 16 / React 19 / TypeScript, formulários, tabelas e layout responsivo.
-- Autenticação/sessões e perfis de usuário; gestão de usinas, licenças e manutenções.
-- CRUD, tela e API de condicionantes ambientais, cumprimentos e histórico.
-- Esquema PostgreSQL, migrações `0000` a `0003` e preparação do armazenamento de documentos.
-- 20 arquivos de testes automatizados. A execução local compartilhada pelo desenvolvedor **antes deste ZIP** apresentou **236 testes aprovados**, além de lint, typecheck e build; não foram reexecutados durante a limpeza deste pacote.
+## Escopo implementado
 
-## Ainda não concluído
+- Página pública, autenticação, sessões, recuperação de senha, convites e três perfis de acesso.
+- Gestão de usinas, licenças, condicionantes ambientais, cumprimentos, documentos e manutenções.
+- Dashboard, central de alertas, histórico de atividades, tema claro/escuro e personalização do perfil.
+- PostgreSQL, 13 tabelas de aplicação e cinco migrações (`0000` a `0004`), com validações e restrições de integridade.
 
-- A versão incluída **não contém as APIs de documentos do Lote 14** nem interface de anexos.
-- Ainda falta integrar indicadores e alertas completos de condicionantes ao dashboard.
-- Ainda faltam os diagramas de modelos **conceitual, lógico e físico** e o dicionário final de dados.
-- Ainda falta comprovar a instalação de ponta a ponta em computador limpo e validar os cadastros pelo navegador.
-- **Não há modo demo sem PostgreSQL**. A página inicial pública não substitui os fluxos autenticados.
+## Evidências da validação automatizada
 
-## Instalação
+A execução [GitHub Actions 46324253148](https://github.com/DarlanMelo-eng/Solaria-RiseUp/actions/runs/46324253148) validou o commit `81e415a` em Linux com PostgreSQL 17:
 
-O `README.md` explica os requisitos. O `docker-compose.yml` sobe **apenas PostgreSQL**, não o app; com o banco ativo, preencha um `.env` **local e não versionado**, migre um banco **novo** e execute `npm run db:seed` e `npm run dev`.
+| Verificação | Resultado registrado |
+|---|---|
+| Instalação com `npm ci` | Aprovada |
+| ESLint | Aprovado |
+| TypeScript | Aprovado |
+| Vitest | 379/379 testes; 32/32 arquivos |
+| Build Next.js | Aprovado |
 
-A migração é protegida por `CONFIRMO_BACKUP=<nome_do_banco>` fora do banco de testes; nunca faça isso sem verificar cuidadosamente o destino de `DATABASE_URL`. **Não execute testes de integração no banco principal**.
+A [segunda revisão CodeRabbit](https://github.com/DarlanMelo-eng/Solaria-RiseUp/pull/1#pullrequestreview-6105430648) registrou um novo comentário documental e observações de arquitetura. O CI também informou quatro vulnerabilidades moderadas nas dependências; investigar separadamente, sem atualização forçada.
 
-## GitHub e segurança
+## Limites e próximos passos
 
-O GitHub guarda **o código, as migrações, os testes e a documentação**, não o banco com dados reais nem as senhas. Arquivos `.env`, backups, `.next`, `node_modules` e caches não devem ser versionados. Esta distribuição foi limpa desses itens, mas é necessário revisar também o histórico anterior do repositório antes de publicar.
+A aprovação automatizada não substitui a validação manual em navegador, o ensaio da apresentação, a instalação em máquina limpa, a medição de desempenho, a homologação do SMTP real ou a implantação HTTPS. O projeto precisa de PostgreSQL também na demonstração. Não há certificação de segurança nem garantia de prontidão comercial.
+
+Use um banco separado para os testes e dados fictícios para a demonstração. Não publique `.env`, credenciais, backups ou documentos reais. Consulte [README](../README.md), [arquitetura](ARQUITETURA.md), [banco de dados](BANCO-DE-DADOS.md) e [próximas melhorias](PROXIMAS-MELHORIAS.md).

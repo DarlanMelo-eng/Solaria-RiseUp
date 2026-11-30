@@ -21,3 +21,15 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Backups, exportações privadas e chaves locais
+/backups/
+*.backup
+*.dump
+*.bak
+*.sql.gz
+*.sql.bz2
+*.key
+*.pfx
+*.p12
+.envrc

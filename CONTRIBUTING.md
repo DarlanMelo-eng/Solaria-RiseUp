@@ -2,7 +2,7 @@
 
 ## Fluxo de trabalho
 
-A branch `main` é sempre a versão que funciona. Ninguém faz commit direto nela.
+A branch `main` é a referência da entrega. Faça alterações em branches separadas e integre por Pull Request após revisão e CI.
 
 1. Atualize sua cópia: `git switch main` e `git pull`
 2. Crie uma branch para a tarefa:
@@ -28,7 +28,7 @@ A branch `main` é sempre a versão que funciona. Ninguém faz commit direto nel
 
 - **TypeScript estrito, sem `any`.** Se o tipo está difícil, peça ajuda no PR.
 - **Toda entrada é validada com Zod** em `src/schemas/`. O mesmo schema vale no navegador e no servidor.
-- **Toda rota da API começa com `exigir(req, permissao)`**. Ela confere sessão, origem (CSRF) e permissão.
+- **Rotas protegidas usam `exigir(req, permissao)` ou as verificações específicas do fluxo.** Preserve autenticação, origem (CSRF) e autorização. Rotas públicas de autenticação têm controles próprios.
 - **Mudanças no banco só por migração.** Nunca edite uma migração que já foi aplicada; crie outra.
 - Nomes, mensagens e comentários **em português**. Comentários explicam o *porquê*, não o *o quê*.
 - Não adicione bibliotecas sem conversar com o time: cada dependência é código a mais para manter e atualizar.
@@ -39,11 +39,14 @@ A branch `main` é sempre a versão que funciona. Ninguém faz commit direto nel
 # 1. edite src/lib/db/schema.ts
 npm run db:generate      # cria src/lib/db/migrations/000X_nome.sql
 # 2. LEIA o SQL gerado. Se tiver DROP, pare e converse com o time
-$env:CONFIRMO_BACKUP="solaria"; try { npm run db:migrate } finally { Remove-Item Env:CONFIRMO_BACKUP }
+# 3. Faça backup e substitua o texto abaixo pelo nome EXATO de DATABASE_URL
+$env:CONFIRMO_BACKUP="NOME_EXATO_DO_BANCO"; try { npm run db:migrate } finally { Remove-Item Env:CONFIRMO_BACKUP -ErrorAction SilentlyContinue }
 npm test
 ```
 
-Commite o `.sql` **e** os arquivos de `migrations/meta/` juntos.
+No Prompt de Comando (cmd.exe), após conferir o destino e fazer backup, use `set CONFIRMO_BACKUP=NOME_EXATO_DO_BANCO&& npm run db:migrate` e depois `set CONFIRMO_BACKUP=` mesmo se a migração falhar. Substitua o nome de exemplo antes de executar.
+
+Commite o `.sql` **e** os arquivos de `migrations/meta/` juntos. Execute testes apenas no banco descartável `solaria_test`, distinto do banco de aplicação.
 
 ## Ficou com dúvida?
 

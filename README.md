@@ -1,8 +1,22 @@
 # Solaria Management
 
-Plataforma web para gestão de usinas solares: cadastro de usinas, licenças com aviso de vencimento, manutenções com prioridade e responsável, alertas e controle de acesso por perfil.
+Plataforma web para gestão de usinas solares, conformidade ambiental e acompanhamento operacional. Centraliza usinas, licenças, condicionantes, documentos, manutenções e alertas, com controle de acesso por perfil.
 
-Projeto da **Residência Tecnológica Motiron Technologies, squad 2**.
+Projeto acadêmico da **Residência Tecnológica Motiron Technologies — Squad 2**.
+
+*Energia que transforma. Gestão que simplifica.*
+
+[![CI](https://github.com/DarlanMelo-eng/Solaria-RiseUp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DarlanMelo-eng/Solaria-RiseUp/actions/workflows/ci.yml)
+
+**Baseline verificada em 29/11/2026:** 379 testes aprovados em 32 arquivos, ESLint, TypeScript e build aprovados no GitHub Actions ([execução oficial](https://github.com/DarlanMelo-eng/Solaria-RiseUp/actions/runs/46324253148)). Esta evidência se refere ao commit `81e415a`, não a alterações futuras.
+
+## Funcionalidades
+
+- Gestão de usinas, licenças e condicionantes ambientais, incluindo histórico de cumprimentos.
+- Cadastro de manutenções, documentos e acompanhamento de prazos.
+- Dashboard e central de alertas, com filtros e estados de carregamento e erro.
+- Autenticação, convites, recuperação de senha e permissões por perfil.
+- Preferências de tema e navegação, foto de perfil e interface responsiva.
 
 **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL + Drizzle ORM · TanStack Query · React Hook Form + Zod · Argon2id · Vitest
 
@@ -12,12 +26,14 @@ Projeto da **Residência Tecnológica Motiron Technologies, squad 2**.
 
 Você precisa de **Node.js 22+**, **Git** e **PostgreSQL**. O jeito mais fácil de ter o PostgreSQL é o **Docker Desktop**; se preferir, instale o PostgreSQL 16+ direto.
 
-```powershell
-git clone <url-do-repositorio>
-cd solaria-management
-npm install
-copy .env.example .env        # macOS/Linux: cp .env.example .env
+```bat
+git clone https://github.com/DarlanMelo-eng/Solaria-RiseUp.git
+cd Solaria-RiseUp
+npm ci
+copy .env.example .env
 ```
+
+No macOS/Linux, use `cp .env.example .env` no lugar de `copy`. Em uma instalação existente, preserve seu `.env` e o banco já configurado.
 
 Abra o `.env` e preencha:
 
@@ -41,7 +57,7 @@ Depois, suba o PostgreSQL (escolha **uma** das opções):
   psql -U postgres -c "CREATE DATABASE solaria_test OWNER solaria"
   ```
 
-Em seguida, crie as tabelas, o admin e abra o sistema. **Por segurança, `db:migrate` só altera um banco que não seja o de testes se você confirmar o nome dele** (faça backup antes, quando já houver dados):
+Em seguida, crie as tabelas, o admin e abra o sistema. **Por segurança, `db:migrate` só altera um banco que não seja o de testes se você confirmar o nome dele** (faça backup antes, quando já houver dados). Os comandos abaixo usam `solaria` apenas como exemplo: substitua pelo nome exato do banco indicado em `DATABASE_URL`, como `solaria_final`, quando for o caso:
 
 ```powershell
 # PowerShell (Windows)
@@ -80,7 +96,7 @@ As migrações vão de `0000` a `0004` (a `0004` só acrescenta a tabela da foto
 
 > `FUSO_HORARIO` (padrão `America/Recife`) define o "hoje" do negócio no servidor: datas de conclusão e de cumprimento e a primeira renderização das telas. No Brasil, `America/Recife` e `America/Sao_Paulo` dão o mesmo dia.
 
-**A primeira visita a cada página no `npm run dev` demora mais.** É o Next.js compilando aquela página na hora; depois fica rápido. No Windows, ajuda muito tirar a pasta do projeto do OneDrive e adicioná-la às exclusões do antivírus. **Antes de uma apresentação com `npm run dev`, abra uma vez cada página** (pública, login, dashboard, usinas, licenças, manutenções, condicionantes, documentos, alertas, usuários e perfil) para que nenhuma seja compilada na frente do público.
+**A primeira visita a cada página no `npm run dev` demora mais.** É o Next.js compilando aquela página na hora; depois fica rápido. No Windows, prefira uma pasta local fora de diretórios sincronizados, se possível. Não desative proteções de segurança para melhorar o desempenho. **Antes de uma apresentação com `npm run dev`, abra uma vez cada página** (pública, login, dashboard, usinas, licenças, manutenções, condicionantes, documentos, alertas, usuários e perfil) para que nenhuma seja compilada na frente do público.
 
 > Para parar o `npm run dev`, use **Ctrl+C** (não feche a janela à força): assim o cache de compilação é salvo e a próxima abertura é rápida.
 
@@ -106,7 +122,7 @@ As migrações vão de `0000` a `0004` (a `0004` só acrescenta a tabela da foto
 ```
 src/
 ├── app/                  Páginas e rotas (App Router)
-│   ├── (app)/            Área logada: dashboard, usinas, licenças, manutenções, alertas, perfil, usuários
+│   ├── (app)/            Área logada: dashboard, usinas, licenças, condicionantes, documentos, manutenções, alertas, perfil, usuários
 │   ├── api/              API REST (cada pasta é uma rota)
 │   ├── login/, esqueci-senha/, redefinir-senha/
 │   └── page.tsx          Página pública de apresentação
@@ -120,7 +136,15 @@ src/
 └── __tests__/            Testes automatizados
 ```
 
-Para entender **por que** o código foi feito assim, leia [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+## Documentação técnica
+
+| Documento | Conteúdo |
+|---|---|
+| [Arquitetura](docs/ARQUITETURA.md) | Requisições, autenticação, cache e segurança |
+| [Banco de dados](docs/BANCO-DE-DADOS.md) | Visão conceitual, modelo lógico e referência física resumida das 13 tabelas |
+| [Estado do projeto](docs/ESTADO-DO-PROJETO.md) | Evidências do CI e limites da entrega acadêmica |
+| [Próximas melhorias](docs/PROXIMAS-MELHORIAS.md) | Evolução e homologação |
+| [Histórico de versões](CHANGELOG.md) | Entrega e correções |
 
 ---
 
@@ -129,7 +153,7 @@ Para entender **por que** o código foi feito assim, leia [`docs/ARQUITETURA.md`
 | Perfil | Pode |
 |---|---|
 | **Administrador** | Tudo, inclusive convidar usuários e mudar permissões |
-| **Gestor** | Criar e editar usinas, licenças e manutenções |
+| **Gestor** | Escrever e excluir registros operacionais conforme as regras de negócio; não excluir usinas nem administrar usuários |
 | **Consulta** | Apenas visualizar |
 
 ---
@@ -149,6 +173,6 @@ O `npm start` se recusa a subir sem: `SESSION_SECRET`, `DATABASE_URL` com `DATAB
 Veja [`CONTRIBUTING.md`](CONTRIBUTING.md): fluxo com branches, Pull Requests e o que conferir antes de pedir revisão.
 
 
-### Lote 19 — homologação
+### Homologação e histórico técnico
 
-Consulte [docs/LOTE19.md](docs/LOTE19.md) para instalação sem recriar o banco, política de Host/porta, segredo de sessão, convites reais e medição de desempenho.
+Consulte [docs/LOTE19.md](docs/LOTE19.md) para o registro histórico de desenvolvimento e os procedimentos de homologação. A versão acadêmica não equivale à certificação de prontidão para produção.
