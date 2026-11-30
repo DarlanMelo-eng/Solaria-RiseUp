@@ -42,21 +42,34 @@ Não publique valores secretos, senhas de usuários, URLs de conexão com creden
 Este procedimento é necessário somente em instalações novas, sem usuários cadastrados. Não se aplica ao ambiente de produção atual, que já possui um administrador ativo.
 
 O comando `npm run db:seed` cria a conta administrativa e também registros demonstrativos. Portanto, não deve ser executado diretamente no banco de produção.
+## Criação do primeiro administrador em um banco novo
+
+Procedimento exclusivo para instalações novas, com banco de destino vazio e migrações aplicadas. Não executar no ambiente atual, que já possui um administrador.
+
+O comando `npm run db:seed` também cria dados demonstrativos. Sua execução deve ocorrer exclusivamente em um banco local temporário.
 
 ### Procedimento seguro
 
-1. Criar um banco PostgreSQL local temporário, separado dos ambientes de produção e de testes.
-2. Configurar um `.env` privado apontando exclusivamente para esse banco temporário, preenchendo `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NOME` e `SEED_ADMIN_SENHA` com credenciais próprias e uma senha forte.
-3. Aplicar as migrações e executar `npm run db:seed` somente nesse banco local. A aplicação produzirá o hash Argon2id da senha utilizando seu mecanismo original.
-4. Confirmar que a tabela `public.usuarios` contém exatamente um registro, correspondente ao administrador ativo.
-5. Exportar exclusivamente os dados dessa tabela, utilizando `pg_dump --data-only --table=public.usuarios --column-inserts --no-owner --no-privileges`. Não exportar as tabelas de dados demonstrativos.
-6. Confirmar que o banco de destino possui as migrações aplicadas, que sua tabela de usuários está vazia e que a conexão utiliza TLS com verificação de certificado.
-7. Antes de liberar a aplicação para acesso, importar o arquivo privado utilizando `psql`, com `ON_ERROR_STOP=1` e `--single-transaction`, mediante conexão administrativa autorizada.
-8. Confirmar a existência de um único administrador ativo, validar o login e descartar com segurança o arquivo temporário e suas credenciais.
+1. Criar um banco PostgreSQL local temporário chamado `solaria_bootstrap`, separado dos bancos de produção e de testes.
+2. Utilizar uma cópia isolada do projeto, sem arquivos de ambiente de produção nem variáveis previamente exportadas. Configurar `DATABASE_URL` para `localhost:5432/solaria_bootstrap` e preencher `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NOME` e `SEED_ADMIN_SENHA`. Utilizar senha forte e escapar cada caractere `$` como `\$` no `.env`, evitando a expansão de variáveis pelo Next.js.
+3. Antes das migrações e do seed, confirmar o host e o nome do banco efetivamente carregados pela aplicação, considerando a precedência das variáveis de ambiente. Nunca imprimir a URL completa ou as credenciais. Interromper o procedimento se o destino não for o banco temporário local.
+4. Aplicar as migrações com a confirmação exigida pelo Drizzle e executar `npm run db:seed` exclusivamente no banco temporário.
+5. Confirmar que existe exatamente um usuário administrador ativo. Executar a aplicação localmente e validar suas credenciais antes da exportação.
+6. Exportar somente a tabela de usuários para um diretório privado, fora do repositório:
 
-Dessa forma, somente a conta administrativa é importada para produção, sem inserir usinas, licenças, manutenções ou outros registros demonstrativos.
+   ```bash
+   pg_dump -h localhost -p 5432 -U solaria -d solaria_bootstrap --data-only --table=public.usuarios --column-inserts --no-owner --no-privileges --file=usuarios-admin.sql
+   ```
 
-Nunca publicar o arquivo exportado, pois ele contém informações privadas e o hash da senha. As contas adicionais deverão ser criadas pelo mecanismo de convites da aplicação.
+   Executar esse comando a partir do diretório privado, utilizando um usuário PostgreSQL autorizado. A senha deve ser informada de forma privada. Não exportar as tabelas demonstrativas.
+
+7. Confirmar que o banco de destino possui todas as migrações aplicadas, que a tabela de usuários está vazia e que a conexão utiliza TLS com verificação de certificado.
+8. Importar exclusivamente o arquivo `usuarios-admin.sql` usando uma conexão administrativa autorizada, configurada privadamente no cliente PostgreSQL, com `psql -X -v ON_ERROR_STOP=1 --single-transaction --file=usuarios-admin.sql`. Confirmar o destino efetivo antes da importação e manter a aplicação indisponível durante o procedimento.
+9. Validar a existência de um único administrador ativo e testar o login antes de liberar o acesso. Remover os arquivos temporários privados e descartar o banco temporário após a confirmação.
+
+Esse procedimento utiliza a geração de hash Argon2id já existente no projeto e não insere dados demonstrativos em produção.
+
+Nunca publicar credenciais, arquivos de ambiente ou exportações contendo hashes de senha. As contas adicionais devem ser criadas pelo mecanismo de convites da aplicação.
 
 - Renovar as credenciais anteriormente compartilhadas, atualizar Vercel e arquivos privados e testar antes de revogar as antigas quando possível. Nunca compartilhe novas chaves no chat.
 - Para ambiente local, use banco separado de produção e `APP_URL=http://localhost:3000`; configure `TEST_DATABASE_URL` apenas com `solaria_test` descartável. Consulte README.
